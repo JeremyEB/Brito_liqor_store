@@ -1,1 +1,14 @@
 /* You can add global styles to this file, and also import other style files */
+@import '@fontsource/inter';
+@import '@fontsource/playfair-display';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0f0f0f;
+  color: #f5e9df;
+  font-family: 'Inter', sans-serif;
+}

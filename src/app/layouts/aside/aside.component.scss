@@ -1,0 +1,102 @@
+.sidebar {
+  width: 220px;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  background: #1a1a1a;
+  border-right: 1px solid #3a2828;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 0;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px 30px;
+  border-bottom: 1px solid #332323;
+
+  h1 {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: #f5d6d0;
+  }
+
+  span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #a79b95;
+  }
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: #8d1524;
+  color: #f5d6d0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nav {
+  margin-top: 28px;
+}
+
+.nav-item {
+  height: 46px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #cfc3bd;
+  text-decoration: none;
+  font-size: 14px;
+  border-left: 3px solid transparent;
+
+  &:hover {
+    background: #211a17;
+    color: #f0c66a;
+  }
+
+  &.active {
+    background: #261d17;
+    color: #f0c66a;
+    border-left-color: #e3b75c;
+  }
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 0;
+  border-top: 1px solid #332323;
+}
+
+.invoice-btn {
+  width: calc(100% - 24px);
+  margin: 0 12px 26px;
+  height: 42px;
+  background: linear-gradient(180deg, #a3162c, #750919);
+  border: 1px solid #be3145;
+  color: #f7e3df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.footer-link {
+  height: 36px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #cfc3bd;
+  font-size: 13px;
+}
