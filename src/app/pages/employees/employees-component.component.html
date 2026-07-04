@@ -1,0 +1,90 @@
+<section class="employees-page">
+  <div class="page-header">
+    <div>
+      <h1>Empleados</h1>
+      <p>Listado de empleados registrados en el sistema.</p>
+    </div>
+    <div *ngIf="loading" class="loading-card">
+      <div class="spinner"></div>
+      <p>Cargando empleados..</p>
+    </div>
+    <div *ngIf="errorMessage && !loading" class="error-card">
+      {{ errorMessage }}
+    </div>
+    <button class="add-btn" (click)="openModal()">+ Nuevo Empleado</button>
+  </div>
+
+  <div *ngIf="!loading && empleadosRol.length > 0" class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Teléfono/Celular</th>
+          <th>Dirección</th>
+          <th>Cédula</th>
+          <th>Rol</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let empleado of empleadosRol">
+          <td>{{ empleado.name }}</td>
+          <td>{{ empleado.last_Name }}</td>
+          <td>{{ empleado.phone }}</td>
+          <td>{{ empleado.address }}</td>
+          <td>{{ empleado.cedula }}</td>
+          <td>{{ empleado.rol_Name }}</td>
+          <td>
+            <span class="status active">Activo</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && empleadosRol.length > 0" class="pagination-card">
+    <div class="pagination-info">
+      <span> Mostrando página {{ pageNumber }} de {{ totalPages }} </span>
+
+      <small> Total registros: {{ totalCount }} </small>
+    </div>
+
+    <div class="pagination-size">
+      <label>Mostrar</label>
+
+      <select [(ngModel)]="pageSize" (change)="changePageSize()">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </div>
+
+    <div class="pagination-actions">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="pageNumber <= 1"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="pageNumber >= totalPages"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngIf="!loading && empleadosRol.length === 0 && !errorMessage"
+    class="empty-card"
+  >
+    No hay empleados registrados.
+  </div>
+</section>

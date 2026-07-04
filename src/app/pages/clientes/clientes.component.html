@@ -1,0 +1,124 @@
+<section class="clients-page">
+  <div class="page-header">
+    <div>
+      <h1>Clientes</h1>
+      <p>Listado de clientes registrados en el sistema.</p>
+    </div>
+    <div *ngIf="loading" class="loading-card">
+      <div class="spinner"></div>
+      <p>Cargando clientes...</p>
+    </div>
+    <div *ngIf="errorMessage && !loading" class="error-card">
+      {{ errorMessage }}
+    </div>
+    <button class="add-btn" (click)="openModal()">+ Nuevo Cliente</button>
+  </div>
+
+  <div *ngIf="!loading && clientes.length > 0" class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Teléfono/Celular</th>
+          <th>Dirección</th>
+          <th>Cédula</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let cliente of clientes">
+          <td>{{ cliente.name }}</td>
+          <td>{{ cliente.last_Name }}</td>
+          <td>{{ cliente.phone }}</td>
+          <td>{{ cliente.address }}</td>
+          <td>{{ cliente.cedula }}</td>
+          <td>
+            <span class="status active">Activo</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div *ngIf="!loading && clientes.length > 0" class="pagination-card">
+    <div class="pagination-info">
+      <span> Mostrando página {{ pageNumber }} de {{ totalPages }} </span>
+
+      <small> Total registros: {{ totalCount }} </small>
+    </div>
+
+    <div class="pagination-size">
+      <label>Mostrar</label>
+
+      <select [(ngModel)]="pageSize" (change)="changePageSize()">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </div>
+
+    <div class="pagination-actions">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="pageNumber <= 1"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="pageNumber >= totalPages"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngIf="!loading && clientes.length === 0 && !errorMessage"
+    class="empty-card"
+  >
+    No hay clientes registrados.
+  </div>
+</section>
+
+<div *ngIf="isModalOpen" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2>Nuevo Cliente</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+    <form class="modal-form" (ngSubmit)="saveClient()">
+      <div class="form-group">
+        <label>Nombres</label>
+        <input type="text" [(ngModel)]="newClient.name" name="name" />
+      </div>
+      <div class="form-group">
+        <label>Apellidos</label>
+        <input type="text" [(ngModel)]="newClient.last_Name" name="last_Name" />
+      </div>
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" [(ngModel)]="newClient.phone" name="phone" />
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" [(ngModel)]="newClient.address" name="address" />
+      </div>
+      <div class="form-group">
+        <label>Cédula</label>
+        <input type="text" [(ngModel)]="newClient.cedula" name="cedula" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeModal()">
+          Cancelar
+        </button>
+        <button type="submit" class="save-btn">Guardar Cliente</button>
+      </div>
+    </form>
+  </div>
+</div>

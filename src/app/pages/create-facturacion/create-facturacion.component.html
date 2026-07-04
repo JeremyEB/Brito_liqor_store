@@ -1,0 +1,143 @@
+<section class="create-invoice-page">
+  <div class="page-header">
+    <div>
+      <button class="back-button" (click)="goBack()">
+        <lucide-angular [img]="icons.arrowLeft"></lucide-angular>
+        Volver
+      </button>
+
+      <h1>Crear Factura</h1>
+      <p>Selecciona cliente, empleado y agrega productos a la factura.</p>
+    </div>
+
+    <div class="header-icon">
+      <lucide-angular [img]="icons.receipt"></lucide-angular>
+    </div>
+  </div>
+
+  <div class="invoice-layout">
+    <div class="invoice-main-card">
+      <h2>Datos de la factura</h2>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Cliente</label>
+          <select [(ngModel)]="clientId">
+            <option [ngValue]="null">Seleccione un cliente</option>
+            <option *ngFor="let client of clients" [ngValue]="client.id">
+              {{ client.name }} {{client.last_Name}}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Empleado</label>
+          <select [(ngModel)]="employeeId">
+            <option [ngValue]="null">Seleccione un empleado</option>
+            <option *ngFor="let employee of employees" [ngValue]="employee.id">
+              {{ employee.name }} {{employee.last_Name}}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="product-section">
+        <h2>Agregar productos</h2>
+
+        <div class="product-row">
+          <div class="form-group product-select">
+            <label>Producto</label>
+            <select [(ngModel)]="selectedProductId">
+              <option [ngValue]="null">Seleccione un producto</option>
+              <option *ngFor="let product of products" [ngValue]="product.id">
+                {{ product.name_Product }} - DOP {{ product.price | number:'1.2-2' }} - Stock: {{ product.amount }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group quantity-input">
+            <label>Cantidad</label>
+            <input type="number" min="1" [(ngModel)]="selectedQuantity">
+          </div>
+
+          <button class="btn-add" (click)="addSelectedProduct()">
+            <lucide-angular [img]="icons.plus"></lucide-angular>
+            Agregar
+          </button>
+        </div>
+      </div>
+
+      <div class="items-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of items()">
+              <td>{{ item.productName }}</td>
+
+              <td>
+                <input
+                  class="table-quantity"
+                  type="number"
+                  min="1"
+                  [(ngModel)]="item.quantity"
+                  (change)="updateLineTotal(item)">
+              </td>
+
+              <td>DOP {{ item.unitPrice | number:'1.2-2' }}</td>
+              <td>DOP {{ item.lineTotal | number:'1.2-2' }}</td>
+
+              <td>
+                <button class="btn-remove" (click)="removeItem(item.productId)">
+                  <lucide-angular [img]="icons.trash"></lucide-angular>
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="items().length === 0">
+              <td colspan="5" class="empty-row">
+                No hay productos agregados.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="summary-card">
+      <h2>Resumen</h2>
+
+      <div class="summary-line">
+        <span>Subtotal</span>
+        <strong>DOP {{ subtotal() | number:'1.2-2' }}</strong>
+      </div>
+
+      <div class="discount-group">
+        <label>Descuento</label>
+        <input type="number" min="0" [(ngModel)]="discount">
+      </div>
+
+      <div class="summary-total">
+        <span>Total</span>
+        <strong>DOP {{ total() | number:'1.2-2' }}</strong>
+      </div>
+
+      <button class="btn-save" (click)="saveInvoice()">
+        <lucide-angular [img]="icons.save"></lucide-angular>
+        Guardar Factura
+      </button>
+
+      <button class="btn-reset" (click)="resetInvoice()">
+        Limpiar factura
+      </button>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+export interface Invoice {
+  factura_Id: number;
+  cliente: string;
+  empleado: string;
+  subtotal: number;
+  descuento: number;
+  total_Factura: number;
+  fecha_Creacion: Date;
+}
+
+export interface InvoiceDetails {
+  id: number;
+  facturacion_Id: number;
+  nombre_Producto: string;
+  cantidad: number;
+  precio_Unitario: number;
+  total_Linea: number;
+  fecha_Creacion: Date;
+}
+
+export interface CreateInvoice {
+  cliente_Id?: number | null;
+  empleado_Id: number;
+  descuento: number;
+  subtotal: number;
+  total_Factura: number;
+  detalles: CreateInvoiceDetail[];
+}
+
+export interface CreateInvoiceDetail {
+  producto_Id: number;
+  cantidad: number;
+  precio_Unitario: number;
+  total_Linea: number;
+}
+
+export interface InvoiceItem {
+  productId: number;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}

@@ -1,0 +1,125 @@
+<section class="supplier-page">
+  <div class="page-header">
+    <div>
+      <h1>Suplidores</h1>
+      <p>Listado de Suplidores registrados en el sistema.</p>
+    </div>
+
+    <div *ngIf="loading" class="loading-card">
+      <div class="spinner">
+        <p>Cargando Suplidores...</p>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage && !loading" class="error-card">
+      {{ errorMessage }}
+    </div>
+
+    <button class="add-btn" (click)="openModal()">+ Nuevo Suplidor</button>
+  </div>
+
+  <div *ngIf="!loading && supplier.length" class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Dirección</th>
+          <th>Telefono</th>
+          <th>RNC</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let suplidor of supplier">
+          <td>{{ suplidor.name_Supply }}</td>
+          <td>{{ suplidor.address }}</td>
+          <td>{{ suplidor.phone }}</td>
+          <td>{{ suplidor.rnc }}</td>
+          <td>
+            <span class="status active">Activo</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div *ngIf="!loading && supplier.length > 0" class="pagination-card">
+    <div class="pagination-info">
+      <span> Mostrando página {{ pageNumber }} de {{ totalPages }} </span>
+
+      <small> Total registros: {{ totalCount }} </small>
+    </div>
+
+    <div class="pagination-size">
+      <label>Mostrar</label>
+
+      <select [(ngModel)]="pageSize" (change)="changePageSize()">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </div>
+
+    <div class="pagination-actions">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="pageNumber <= 1"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="pageNumber >= totalPages"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngIf="!loading && supplier.length === 0 && !errorMessage"
+    class="empty-card"
+  >
+    No hay suplidores registrado
+  </div>
+</section>
+
+<div *ngIf="isModalOpen" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2>Nuevo Suplidor</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+    <form class="modal-form" (ngSubmit)="saveSupplier()">
+      <div class="form-group">
+        <label>Nombre Suplidor</label>
+        <input
+          type="text"
+          [(ngModel)]="newSupplier.supplier_Name"
+          name="supplier_Name"
+        />
+      </div>
+      <div class="form-group">
+        <label>Direccion</label>
+        <input type="text" [(ngModel)]="newSupplier.address" name="address" />
+      </div>
+      <div class="form-group">
+        <label>Telefono</label>
+        <input type="text" [(ngModel)]="newSupplier.phone" name="phone" />
+      </div>
+      <div class="form-group">
+        <label>RNC</label>
+        <input type="text" [(ngModel)]="newSupplier.rnc" name="rnc" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeModal()">
+          Cancelar
+        </button>
+        <button type="submit" class="save-btn">Guardar Suplidor</button>
+      </div>
+    </form>
+  </div>
+</div>

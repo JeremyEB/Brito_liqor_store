@@ -1,0 +1,160 @@
+<section class="inventory-page">
+  <div class="page-header">
+    <div>
+      <h1>Inventario</h1>
+      <p>Listado del inventario en el sistema.</p>
+    </div>
+
+    <div *ngIf="loading" class="loading-card">
+      <div class="spinner"></div>
+      <p>Cargando Inventario...</p>
+    </div>
+
+    <div *ngIf="errorMessage && !loading" class="error-card">
+      {{ errorMessage }}
+    </div>
+    <button class="add-btn" (click)="openModal()">+ Nuevo Producto</button>
+  </div>
+
+  <div *ngIf="!loading && inventario.length > 0" class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre Producto</th>
+          <th>Costo</th>
+          <th>Precio</th>
+          <th>Margen Ganancia</th>
+          <th>Cantidad</th>
+          <th>Fecha Vencimiento</th>
+          <th>Descripcion</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inventory of inventario">
+          <td>{{ inventory.product_Name }}</td>
+          <td>{{ inventory.coste }}</td>
+          <td>{{ inventory.price }}</td>
+          <td>{{ inventory.profit_Margins }}</td>
+          <td>{{ inventory.amount }}</td>
+          <td>{{ inventory.expired_Date | date: "MMM d, y" }}</td>
+          <td>{{ inventory.description }}</td>
+          <td>
+            <span class="status active">Activo</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div *ngIf="!loading && inventario.length > 0" class="pagination-card">
+    <div class="pagination-info">
+      <span> Mostrando página {{ pageNumber }} de {{ totalPages }} </span>
+
+      <small> Total registros: {{ totalCount }} </small>
+    </div>
+
+    <div class="pagination-size">
+      <label>Mostrar</label>
+
+      <select [(ngModel)]="pageSize" (change)="changePageSize()">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </div>
+
+    <div class="pagination-actions">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="pageNumber <= 1"
+      >
+        Anterior
+      </button>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="pageNumber >= totalPages"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngIf="!loading && inventario.length === 0 && !errorMessage"
+    class="empty-card"
+  >
+    No hay datos en el inventario.
+  </div>
+</section>
+
+<div *ngIf="isModalOpen" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2>Nuevo Producto</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+    <form class="modal-form" (ngSubmit)="saveProduct()">
+      <div class="form-group">
+        <label>Nombre Producto</label>
+        <input
+          type="text"
+          [(ngModel)]="newProduct.productName"
+          ,
+          name="productName"
+        />
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select name="category_Id" [(ngModel)]="newProduct.categoria_Id">
+          <option [ngValue]="0" disabled>Seleccione una categoría</option>
+
+          <option *ngFor="let category of categories" [ngValue]="category.id">
+            {{ category.category_Name }}
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Costo</label>
+        <input type="number" [(ngModel)]="newProduct.coste" , name="coste" />
+      </div>
+      <div class="form-group">
+        <label>Precio</label>
+        <input type="number" [(ngModel)]="newProduct.price" , name="price" />
+      </div>
+      <div class="form-group">
+        <label>Margen Ganancia</label>
+        <input
+          type="number"
+          [(ngModel)]="newProduct.profit_Margins"
+          ,
+          name="profit_Margins"
+        />
+      </div>
+      <div class="form-group">
+        <label>Cantidad</label>
+        <input type="number" [(ngModel)]="newProduct.amount" , name="amount" />
+      </div>
+      <div class="form-group">
+        <label>Descripcion</label>
+        <textarea
+          rows="4"
+          placeholder="Ingrese una descripcion..."
+          [(ngModel)]="newProduct.description"
+          ,
+          name="description"
+        >
+        </textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeModal()">
+          Cancelar
+        </button>
+        <button type="submit" class="save-btn">Guardar Producto</button>
+      </div>
+    </form>
+  </div>
+</div>

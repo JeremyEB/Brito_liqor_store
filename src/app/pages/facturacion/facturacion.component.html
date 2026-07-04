@@ -1,0 +1,92 @@
+<section class="billing-page">
+  <div class="page-header">
+    <div>
+      <h1>Facturación</h1>
+      <p>Crear nueva factura y agregar productos al carrito.</p>
+    </div>
+    <div *ngIf="loading" class="loading-card">
+      <div class="spinner"></div>
+      <p>Cargando clientes...</p>
+    </div>
+    <div *ngIf="errorMessage && !loading" class="error-card">
+      {{ errorMessage }}
+    </div>
+    <button class="add-btn" (click)="goToCreateInvoice()">+ Nueva Factura</button>
+  </div>
+  <!---->
+  <div class="table-card" *ngIf="!loading && invoices.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Cliente</th>
+          <th>Empleado</th>
+          <th>SubTotal</th>
+          <th>Descuento</th>
+          <th>Total Factura</th>
+          <th>Fecha Creacion</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let invoice of invoices">
+          <td>{{ invoice.factura_Id }}</td>
+          <td>{{ invoice.cliente }}</td>
+          <td>{{ invoice.empleado }}</td>
+          <td>
+            {{ invoice.subtotal | currency: "DOP " : "symbol" : "1.2-2" }}
+          </td>
+          <td>
+            {{ invoice.descuento | currency: "DOP " : "symbol" : "1.2-2" }}
+          </td>
+          <td>
+            {{ invoice.total_Factura | currency: "DOP " : "symbol" : "1.2-2" }}
+          </td>
+          <td>{{ invoice.fecha_Creacion | date: "dd/MM/yyyy HH:mm" }}</td>
+          <td>
+            <span class="status active">Activo</span>
+          </td>
+          <td class="actions">
+            <button class="details-btn" (click)="viewInvoiceDetails(invoice.factura_Id)">
+              <lucide-icon [img]="icons.eye" class="btn-icon"></lucide-icon>
+              Ver detalle
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div *ngIf="isDetailModalOpen" class="modal-overlay">
+  <div class="modal-container modal-lg">
+    <div class="modal-header">
+      <h2>Detalle de Factura</h2>
+      <button class="close-btn" (click)="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let detail of details">
+            <td>{{ detail.nombre_Producto }}</td>
+            <td>{{ detail.cantidad }}</td>
+            <td>{{ detail.precio_Unitario | currency: "DOP " }}</td>
+            <td>{{ detail.total_Linea | currency: "DOP " }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeDetailModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
