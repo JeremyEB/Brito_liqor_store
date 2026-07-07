@@ -103,7 +103,9 @@ export class CreateFacturacionComponent implements OnInit {
     this.items().reduce((total, item) => total + item.lineTotal, 0),
   );
 
-  total = computed(() => Math.max(this.subtotal() - this.discount, 0));
+  total = computed(() => { const discountValue = Number(this.discount) || 0; 
+    return Math.max(this.subtotal() - discountValue, 0);
+  });
 
   goBack() {
     this.router.navigate(['/facturacion']);
@@ -218,6 +220,10 @@ export class CreateFacturacionComponent implements OnInit {
     if (this.items().length === 0) {
       this.toastr.warning('Debe agregar al menos un producto.');
       return;
+    }
+
+    if(this.discount == null) {
+      this.discount = 0
     }
 
     const request = {

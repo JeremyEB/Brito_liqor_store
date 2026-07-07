@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Empleados, EmpleadosRol } from '../models/employees.model';
+import { CreateEmployees, Empleados, EmpleadosRol } from '../models/employees.model';
 import { PaginatedResult } from './PaginatedResult';
 
 @Injectable({
@@ -23,5 +23,9 @@ export class EmployeesService {
 
   getPaginated(pageNumber: number = 1, pageSize: number = 10): Observable<PaginatedResult<EmpleadosRol>> {
     return this.http.get<PaginatedResult<EmpleadosRol>>(`${this.apiUrl}GetEmployeesPaginated?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
+  CreateEmployees(employees: CreateEmployees): Observable<any> {
+    return this.http.post(`${this.apiUrl}CreateEmployees`, employees)
   }
 }

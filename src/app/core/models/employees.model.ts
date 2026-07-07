@@ -25,3 +25,12 @@ export interface Employee {
   name: string;
   last_Name: string;
 }
+
+export interface CreateEmployees {
+ name: string;
+  last_Name: string;
+  phone: string;
+  address: string;
+  cedula: string;
+  rol_Id: number;
+}

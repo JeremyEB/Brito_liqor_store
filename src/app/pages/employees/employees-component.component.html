@@ -88,3 +88,60 @@
     No hay empleados registrados.
   </div>
 </section>
+
+<div *ngIf="isModalOpen" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2>Nuevo Empleado</h2>
+
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+
+    <form class="modal-form" (ngSubmit)="saveEmployee()">
+      <div class="form-group">
+        <label>Nombres</label>
+        <input type="text" [(ngModel)]="newEmployee.name" name="name" />
+      </div>
+
+      <div class="form-group">
+        <label>Apellidos</label>
+        <input type="text" [(ngModel)]="newEmployee.last_Name" name="last_Name" />
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" [(ngModel)]="newEmployee.phone" name="phone" />
+      </div>
+
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" [(ngModel)]="newEmployee.address" name="address" />
+      </div>
+
+      <div class="form-group">
+        <label>Cédula</label>
+        <input type="text" [(ngModel)]="newEmployee.cedula" name="cedula" />
+      </div>
+
+      <div class="form-group">
+        <label>Rol</label>
+        <select [(ngModel)]="newEmployee.rol_Id" name="rol_Id">
+          <option [ngValue]="null">Seleccione un rol</option>
+          <option *ngFor="let rol of roles" [ngValue]="rol.id">
+            {{ rol.name_Role }}
+          </option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeModal()">
+          Cancelar
+        </button>
+
+        <button type="submit" class="save-btn">
+          Guardar Empleado
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
