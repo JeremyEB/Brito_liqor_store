@@ -14,17 +14,39 @@
     <button class="add-btn" (click)="openModal()">+ Nuevo Empleado</button>
   </div>
 
+  <section *ngIf="!loading && !errorMessage && allEmployees.length" class="data-filters">
+    <label class="data-filter search-filter">
+      <span>Buscar empleados</span>
+      <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()"
+        placeholder="Nombre, apellido, teléfono, cédula o rol" />
+    </label>
+    <label class="data-filter">
+      <span>Estado</span>
+      <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </label>
+    <div class="filter-result">
+      <span><strong>{{ totalCount }}</strong> {{ totalCount === 1 ? 'empleado' : 'empleados' }}</span>
+      <button *ngIf="searchTerm || statusFilter !== 'all'" type="button" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </section>
+
   <div *ngIf="!loading && empleadosRol.length > 0" class="table-card">
+    <div class="table-scroll">
     <table>
       <thead>
         <tr>
-          <th>Nombres</th>
-          <th>Apellidos</th>
-          <th>Teléfono/Celular</th>
-          <th>Dirección</th>
-          <th>Cédula</th>
-          <th>Rol</th>
-          <th>Status</th>
+          <th [attr.aria-sort]="ariaSort('name')"><button class="table-sort" type="button" (click)="sortBy('name')">Nombres <span>{{ sortIndicator('name') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('last_Name')"><button class="table-sort" type="button" (click)="sortBy('last_Name')">Apellidos <span>{{ sortIndicator('last_Name') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('phone')"><button class="table-sort" type="button" (click)="sortBy('phone')">Teléfono/Celular <span>{{ sortIndicator('phone') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('address')"><button class="table-sort" type="button" (click)="sortBy('address')">Dirección <span>{{ sortIndicator('address') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('cedula')"><button class="table-sort" type="button" (click)="sortBy('cedula')">Cédula <span>{{ sortIndicator('cedula') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('rol_Name')"><button class="table-sort" type="button" (click)="sortBy('rol_Name')">Rol <span>{{ sortIndicator('rol_Name') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('is_Inactive')"><button class="table-sort" type="button" (click)="sortBy('is_Inactive')">Estado <span>{{ sortIndicator('is_Inactive') }}</span></button></th>
+          <th>Acciones</th>
         </tr>
       </thead>
 
@@ -37,11 +59,19 @@
           <td>{{ empleado.cedula }}</td>
           <td>{{ empleado.rol_Name }}</td>
           <td>
-            <span class="status active">Activo</span>
+            <span class="status" [ngClass]="empleado.is_Inactive ? 'inactive' : 'active'">
+              {{ empleado.is_Inactive ? 'Inactivo' : 'Activo' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button type="button" class="edit-btn" (click)="editEmployee(empleado)">
+              Editar
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
+    </div>
   </div>
 
   <div *ngIf="!loading && empleadosRol.length > 0" class="pagination-card">
@@ -82,64 +112,107 @@
   </div>
 
   <div
-    *ngIf="!loading && empleadosRol.length === 0 && !errorMessage"
+    *ngIf="!loading && allEmployees.length === 0 && !errorMessage"
     class="empty-card"
   >
     No hay empleados registrados.
+  </div>
+  <div *ngIf="!loading && allEmployees.length > 0 && empleadosRol.length === 0 && !errorMessage" class="empty-card filtered-data-empty">
+    <strong>No encontramos empleados con esos filtros.</strong>
+    <button type="button" (click)="clearFilters()">Limpiar filtros</button>
   </div>
 </section>
 
 <div *ngIf="isModalOpen" class="modal-overlay">
   <div class="modal-container">
     <div class="modal-header">
-      <h2>Nuevo Empleado</h2>
+      <h2>{{ editingEmployeeId === null ? 'Nuevo Empleado' : 'Editar Empleado' }}</h2>
 
       <button class="close-btn" (click)="closeModal()">✕</button>
     </div>
 
-    <form class="modal-form" (ngSubmit)="saveEmployee()">
+    <form class="modal-form" [formGroup]="employeeForm" (ngSubmit)="saveEmployee()">
       <div class="form-group">
         <label>Nombres</label>
-        <input type="text" [(ngModel)]="newEmployee.name" name="name" />
+        <input type="text" formControlName="name" />
       </div>
 
       <div class="form-group">
         <label>Apellidos</label>
-        <input type="text" [(ngModel)]="newEmployee.last_Name" name="last_Name" />
+        <input type="text" formControlName="last_Name" />
       </div>
 
       <div class="form-group">
         <label>Teléfono</label>
-        <input type="text" [(ngModel)]="newEmployee.phone" name="phone" />
+        <input type="text" formControlName="phone" />
       </div>
 
       <div class="form-group">
         <label>Dirección</label>
-        <input type="text" [(ngModel)]="newEmployee.address" name="address" />
+        <input type="text" formControlName="address" />
       </div>
 
       <div class="form-group">
-        <label>Cédula</label>
-        <input type="text" [(ngModel)]="newEmployee.cedula" name="cedula" />
+        <label for="employee-cedula">Cédula</label>
+        <input
+          id="employee-cedula"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="13"
+          placeholder="000-0000000-0"
+          formControlName="cedula"
+          appDominicanCedulaMask
+          [class.invalid-input]="employeeForm.controls.cedula.invalid && (employeeForm.controls.cedula.dirty || employeeForm.controls.cedula.touched)"
+        />
+        <small
+          class="field-error"
+          *ngIf="employeeForm.controls.cedula.invalid && (employeeForm.controls.cedula.dirty || employeeForm.controls.cedula.touched)"
+        >
+          Cédula inválida
+        </small>
       </div>
 
       <div class="form-group">
         <label>Rol</label>
-        <select [(ngModel)]="newEmployee.rol_Id" name="rol_Id">
-          <option [ngValue]="null">Seleccione un rol</option>
+        <select formControlName="rol_Id">
+          <option [ngValue]="0">Seleccione un rol</option>
           <option *ngFor="let rol of roles" [ngValue]="rol.id">
             {{ rol.name_Role }}
           </option>
         </select>
       </div>
 
+      <div *ngIf="editingEmployeeId === null" class="form-group">
+        <label for="employee-password">Contraseña temporal</label>
+        <input
+          id="employee-password"
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+          placeholder="Mínimo 8 caracteres"
+          [class.invalid-input]="employeeForm.controls.password.invalid && (employeeForm.controls.password.dirty || employeeForm.controls.password.touched)"
+        />
+        <small
+          class="field-error"
+          *ngIf="employeeForm.controls.password.invalid && (employeeForm.controls.password.dirty || employeeForm.controls.password.touched)"
+        >
+          La contraseña debe tener al menos 8 caracteres
+        </small>
+      </div>
+
+      <label *ngIf="editingEmployeeId !== null" class="checkbox-field">
+        <input type="checkbox" formControlName="is_Inactive" />
+        Empleado inactivo
+      </label>
+
       <div class="modal-actions">
         <button type="button" class="cancel-btn" (click)="closeModal()">
           Cancelar
         </button>
 
-        <button type="submit" class="save-btn">
-          Guardar Empleado
+        <button type="submit" class="save-btn" [disabled]="saving">
+          {{ saving ? 'Guardando...' : (editingEmployeeId === null ? 'Guardar Empleado' : 'Guardar cambios') }}
         </button>
       </div>
     </form>

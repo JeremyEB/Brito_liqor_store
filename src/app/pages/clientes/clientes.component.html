@@ -4,26 +4,116 @@
       <h1>Clientes</h1>
       <p>Listado de clientes registrados en el sistema.</p>
     </div>
+
     <div *ngIf="loading" class="loading-card">
       <div class="spinner"></div>
       <p>Cargando clientes...</p>
     </div>
+
     <div *ngIf="errorMessage && !loading" class="error-card">
       {{ errorMessage }}
     </div>
+
     <button class="add-btn" (click)="openModal()">+ Nuevo Cliente</button>
   </div>
 
+  <section
+    *ngIf="!loading && !errorMessage && allClients.length > 0"
+    class="filters-card"
+    aria-label="Filtros de clientes"
+  >
+    <div class="filter-field search-field">
+      <label for="client-search">Buscar clientes</label>
+      <div class="search-control">
+        <input
+          id="client-search"
+          type="search"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+          placeholder="Nombre, apellido, teléfono o cédula"
+          autocomplete="off"
+        />
+        <button
+          *ngIf="searchTerm"
+          type="button"
+          class="clear-search"
+          (click)="searchTerm = ''; applyFilters()"
+          aria-label="Limpiar búsqueda"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-field status-filter">
+      <label for="client-status">Estado</label>
+      <select
+        id="client-status"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="applyFilters()"
+      >
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </div>
+
+    <div class="filter-summary" aria-live="polite">
+      <span>
+        <strong>{{ totalCount }}</strong>
+        {{ totalCount === 1 ? 'cliente encontrado' : 'clientes encontrados' }}
+      </span>
+      <button
+        *ngIf="searchTerm || statusFilter !== 'all'"
+        type="button"
+        (click)="clearFilters()"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+  </section>
+
   <div *ngIf="!loading && clientes.length > 0" class="table-card">
+    <div class="table-scroll">
     <table>
       <thead>
         <tr>
-          <th>Nombres</th>
-          <th>Apellidos</th>
-          <th>Teléfono/Celular</th>
-          <th>Dirección</th>
-          <th>Cédula</th>
-          <th>Estado</th>
+          <th [attr.aria-sort]="ariaSort('name')">
+            <button type="button" class="sort-button" (click)="sortBy('name')">
+              Nombres <span aria-hidden="true">{{ sortIndicator('name') }}</span>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('last_Name')">
+            <button type="button" class="sort-button" (click)="sortBy('last_Name')">
+              Apellidos <span aria-hidden="true">{{ sortIndicator('last_Name') }}</span>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('phone')">
+            <button type="button" class="sort-button" (click)="sortBy('phone')">
+              Teléfono/Celular
+              <span aria-hidden="true">{{ sortIndicator('phone') }}</span>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('address')">
+            <button type="button" class="sort-button" (click)="sortBy('address')">
+              Dirección <span aria-hidden="true">{{ sortIndicator('address') }}</span>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('cedula')">
+            <button type="button" class="sort-button" (click)="sortBy('cedula')">
+              Cédula <span aria-hidden="true">{{ sortIndicator('cedula') }}</span>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('is_Inactive')">
+            <button
+              type="button"
+              class="sort-button"
+              (click)="sortBy('is_Inactive')"
+            >
+              Estado <span aria-hidden="true">{{ sortIndicator('is_Inactive') }}</span>
+            </button>
+          </th>
+          <th>Acciones</th>
         </tr>
       </thead>
 
@@ -35,23 +125,37 @@
           <td>{{ cliente.address }}</td>
           <td>{{ cliente.cedula }}</td>
           <td>
-            <span class="status active">Activo</span>
+            <span
+              class="status"
+              [ngClass]="cliente.is_Inactive ? 'inactive' : 'active'"
+            >
+              {{ cliente.is_Inactive ? 'Inactivo' : 'Activo' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button type="button" class="edit-btn" (click)="editClient(cliente)">
+              Editar
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
+    </div>
   </div>
+
   <div *ngIf="!loading && clientes.length > 0" class="pagination-card">
     <div class="pagination-info">
-      <span> Mostrando página {{ pageNumber }} de {{ totalPages }} </span>
-
-      <small> Total registros: {{ totalCount }} </small>
+      <span>Mostrando página {{ pageNumber }} de {{ totalPages }}</span>
+      <small>Total registros: {{ totalCount }}</small>
     </div>
 
     <div class="pagination-size">
-      <label>Mostrar</label>
-
-      <select [(ngModel)]="pageSize" (change)="changePageSize()">
+      <label for="client-page-size">Mostrar</label>
+      <select
+        id="client-page-size"
+        [(ngModel)]="pageSize"
+        (change)="changePageSize()"
+      >
         <option [ngValue]="5">5</option>
         <option [ngValue]="10">10</option>
         <option [ngValue]="20">20</option>
@@ -67,7 +171,6 @@
       >
         Anterior
       </button>
-
       <button
         type="button"
         (click)="nextPage()"
@@ -79,45 +182,115 @@
   </div>
 
   <div
-    *ngIf="!loading && clientes.length === 0 && !errorMessage"
+    *ngIf="!loading && allClients.length === 0 && !errorMessage"
     class="empty-card"
   >
     No hay clientes registrados.
+  </div>
+
+  <div
+    *ngIf="!loading && allClients.length > 0 && clientes.length === 0 && !errorMessage"
+    class="empty-card filtered-empty"
+  >
+    <strong>No encontramos clientes con esos filtros.</strong>
+    <span>Prueba con otro nombre, apellido, teléfono o cédula.</span>
+    <button type="button" (click)="clearFilters()">Limpiar filtros</button>
   </div>
 </section>
 
 <div *ngIf="isModalOpen" class="modal-overlay">
   <div class="modal-container">
     <div class="modal-header">
-      <h2>Nuevo Cliente</h2>
-      <button class="close-btn" (click)="closeModal()">✕</button>
+      <h2>{{ editingClientId === null ? 'Nuevo Cliente' : 'Editar Cliente' }}</h2>
+      <button class="close-btn" (click)="closeModal()" aria-label="Cerrar">×</button>
     </div>
+
     <form class="modal-form" (ngSubmit)="saveClient()">
       <div class="form-group">
-        <label>Nombres</label>
-        <input type="text" [(ngModel)]="newClient.name" name="name" />
+        <label for="client-name">Nombres</label>
+        <input
+          id="client-name"
+          type="text"
+          [(ngModel)]="newClient.name"
+          name="name"
+        />
       </div>
+
+      <label *ngIf="editingClientId !== null" class="checkbox-field">
+        <input
+          type="checkbox"
+          [(ngModel)]="newClient.is_Inactive"
+          name="is_Inactive"
+        />
+        Cliente inactivo
+      </label>
+
       <div class="form-group">
-        <label>Apellidos</label>
-        <input type="text" [(ngModel)]="newClient.last_Name" name="last_Name" />
+        <label for="client-last-name">Apellidos</label>
+        <input
+          id="client-last-name"
+          type="text"
+          [(ngModel)]="newClient.last_Name"
+          name="last_Name"
+        />
       </div>
+
       <div class="form-group">
-        <label>Teléfono</label>
-        <input type="text" [(ngModel)]="newClient.phone" name="phone" />
+        <label for="client-phone">Teléfono</label>
+        <input
+          id="client-phone"
+          type="text"
+          [(ngModel)]="newClient.phone"
+          name="phone"
+        />
       </div>
+
       <div class="form-group">
-        <label>Dirección</label>
-        <input type="text" [(ngModel)]="newClient.address" name="address" />
+        <label for="client-address">Dirección</label>
+        <input
+          id="client-address"
+          type="text"
+          [(ngModel)]="newClient.address"
+          name="address"
+        />
       </div>
+
       <div class="form-group">
-        <label>Cédula</label>
-        <input type="text" [(ngModel)]="newClient.cedula" name="cedula" />
+        <label for="client-id-number">Cédula</label>
+        <input
+          id="client-id-number"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="13"
+          placeholder="000-0000000-0"
+          [(ngModel)]="newClient.cedula"
+          name="cedula"
+          appDominicanCedulaMask
+          (blur)="clientCedulaTouched = true"
+          [class.invalid-input]="clientCedulaTouched && clientCedulaInvalid"
+        />
+        <small
+          *ngIf="clientCedulaTouched && clientCedulaInvalid"
+          class="field-error"
+        >
+          Cédula inválida
+        </small>
       </div>
+
       <div class="modal-actions">
         <button type="button" class="cancel-btn" (click)="closeModal()">
           Cancelar
         </button>
-        <button type="submit" class="save-btn">Guardar Cliente</button>
+        <button type="submit" class="save-btn" [disabled]="saving">
+          {{
+            saving
+              ? 'Guardando...'
+              : editingClientId === null
+                ? 'Guardar Cliente'
+                : 'Guardar cambios'
+          }}
+        </button>
       </div>
     </form>
   </div>

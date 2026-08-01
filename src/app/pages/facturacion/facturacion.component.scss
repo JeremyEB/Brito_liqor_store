@@ -82,6 +82,31 @@ table {
   border-collapse: collapse;
 }
 
+// Mantiene separadas las columnas finales incluso cuando la tabla necesita
+// desplazamiento horizontal.
+:host .table-card .table-scroll table {
+  min-width: 1180px;
+}
+
+.status-column {
+  width: 110px;
+  min-width: 110px;
+  text-align: center;
+}
+
+.actions-column {
+  width: 150px;
+  min-width: 150px;
+  text-align: center;
+}
+
+// La clase global `.actions` usa display:flex. En un <td> eso rompe el
+// algoritmo de columnas y puede superponer el botón sobre Estado.
+td.actions.actions-column {
+  display: table-cell;
+  vertical-align: middle;
+}
+
 thead {
   background: #242424;
 }
@@ -125,6 +150,9 @@ tbody tr:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 122px;
+  justify-content: center;
+  white-space: nowrap;
 
   background: linear-gradient(135deg, #8b5e3c, #6f4525);
   color: white;
@@ -164,4 +192,190 @@ tbody tr:hover {
   background: transparent;
   color: #f5e9df;
   cursor: pointer;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(5px);
+  animation: overlay-in 160ms ease-out;
+}
+
+.modal-container {
+  width: min(900px, 100%);
+  max-height: min(760px, 90vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #563e38;
+  border-radius: 14px;
+  background: #161414;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+  animation: modal-in 180ms ease-out;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px;
+  border-bottom: 1px solid #382b29;
+  background: linear-gradient(180deg, #1d1918, #181515);
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  span {
+    color: #b9864c;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+
+  h2 {
+    margin: 4px 0 0;
+    color: #f3e4dc;
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+  }
+}
+
+.modal-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #735334;
+  border-radius: 10px;
+  background: #281f19;
+  color: #d4a15e;
+}
+
+.close-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4a3733;
+  border-radius: 8px;
+
+  &:hover {
+    border-color: #80604f;
+    background: #2a201e;
+    color: #fff;
+  }
+}
+
+.invoice-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px 22px;
+  border-bottom: 1px solid #302624;
+
+  > div {
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #342a28;
+    border-radius: 8px;
+    background: #191717;
+  }
+
+  span {
+    display: block;
+    margin-bottom: 5px;
+    color: #837671;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    display: block;
+    overflow: hidden;
+    color: #d9cbc4;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .summary-total strong { color: #dcaa67; }
+}
+
+.modal-body {
+  min-height: 180px;
+  padding: 0 22px 18px;
+  overflow-y: auto;
+}
+
+.detail-table {
+  margin-top: 18px;
+  overflow-x: auto;
+  border: 1px solid #352927;
+  border-radius: 9px;
+
+  th { padding: 12px 15px; }
+  td { padding: 13px 15px; }
+  td:last-child { color: #d9a764; font-weight: 700; }
+}
+
+.detail-loading,
+.detail-empty,
+.detail-error {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #8e817c;
+  font-size: 12px;
+  text-align: center;
+}
+
+.detail-loading .spinner {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.detail-error { color: #e2a0a0; }
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 22px;
+  border-top: 1px solid #372b29;
+  background: #191616;
+
+  span { color: #756a66; font-size: 10px; }
+}
+
+.cancel-btn {
+  border-color: #765238;
+  border-radius: 8px;
+
+  &:hover { background: #2c211b; border-color: #a57447; }
+}
+
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+}
+
+@media (max-width: 760px) {
+  .modal-overlay { padding: 10px; }
+  .invoice-summary { grid-template-columns: 1fr 1fr; }
+  .modal-header, .invoice-summary, .modal-footer { padding-left: 15px; padding-right: 15px; }
+  .modal-body { padding-left: 15px; padding-right: 15px; }
 }

@@ -1,0 +1,60 @@
+<div class="searchable-select" [class.open]="isOpen">
+  <div class="input-shell">
+    <input
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      [value]="isOpen ? query : (selectedOption?.label ?? '')"
+      [placeholder]="selectedOption ? selectedOption.label : placeholder"
+      [attr.aria-expanded]="isOpen"
+      [attr.aria-controls]="listboxId"
+      [attr.aria-activedescendant]="activeIndex >= 0 ? listboxId + '-option-' + activeIndex : null"
+      (focus)="open()"
+      (click)="open()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+    />
+    <button
+      *ngIf="value !== null"
+      type="button"
+      class="clear-button"
+      aria-label="Limpiar selección"
+      (click)="clear($event)"
+    >
+      ×
+    </button>
+    <span class="chevron" aria-hidden="true">⌄</span>
+  </div>
+
+  <div *ngIf="isOpen" class="options-panel" [id]="listboxId" role="listbox">
+    <div class="search-hint" *ngIf="!query && hasMoreResults">
+      {{ searchPlaceholder }}
+    </div>
+
+    <button
+      *ngFor="let option of filteredOptions; let index = index"
+      type="button"
+      role="option"
+      class="option"
+      [id]="listboxId + '-option-' + index"
+      [class.active]="index === activeIndex"
+      [class.selected]="option.id === value"
+      [disabled]="option.disabled"
+      [attr.aria-selected]="option.id === value"
+      (mousedown)="$event.preventDefault()"
+      (click)="selectOption(option)"
+      (mouseenter)="activeIndex = index"
+    >
+      <span>{{ option.label }}</span>
+      <small *ngIf="option.description">{{ option.description }}</small>
+    </button>
+
+    <div class="empty-option" *ngIf="filteredOptions.length === 0">
+      {{ emptyText }}
+    </div>
+
+    <div class="more-results" *ngIf="query && hasMoreResults">
+      Escribe más letras para reducir los resultados.
+    </div>
+  </div>
+</div>

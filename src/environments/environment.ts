@@ -1,3 +1,4 @@
 export const environment = {
-    apiUrl: 'https://localhost:44377/api/'
-}
+  production: false,
+  apiUrl: 'https://localhost:44377/api/',
+};

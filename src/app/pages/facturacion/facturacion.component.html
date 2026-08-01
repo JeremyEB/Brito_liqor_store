@@ -6,27 +6,52 @@
     </div>
     <div *ngIf="loading" class="loading-card">
       <div class="spinner"></div>
-      <p>Cargando clientes...</p>
+      <p>Cargando facturas...</p>
     </div>
     <div *ngIf="errorMessage && !loading" class="error-card">
       {{ errorMessage }}
     </div>
     <button class="add-btn" (click)="goToCreateInvoice()">+ Nueva Factura</button>
   </div>
-  <!---->
+
+  <section *ngIf="!loading && !errorMessage && allInvoices.length" class="data-filters">
+    <label class="data-filter search-filter">
+      <span>Buscar facturas</span>
+      <input
+        type="search"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()"
+        placeholder="Número, cliente o empleado"
+      />
+    </label>
+    <label class="data-filter">
+      <span>Estado</span>
+      <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+        <option value="all">Todos</option>
+        <option value="active">Activas</option>
+        <option value="inactive">Inactivas</option>
+      </select>
+    </label>
+    <div class="filter-result">
+      <span><strong>{{ totalCount }}</strong> {{ totalCount === 1 ? 'factura' : 'facturas' }}</span>
+      <button *ngIf="searchTerm || statusFilter !== 'all'" type="button" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </section>
+
   <div class="table-card" *ngIf="!loading && invoices.length > 0">
+    <div class="table-scroll">
     <table>
       <thead>
         <tr>
-          <th>Id</th>
-          <th>Cliente</th>
-          <th>Empleado</th>
-          <th>SubTotal</th>
-          <th>Descuento</th>
-          <th>Total Factura</th>
-          <th>Fecha Creacion</th>
-          <th>Estado</th>
-          <th>Acciones</th>
+          <th [attr.aria-sort]="ariaSort('factura_Id')"><button class="table-sort" type="button" (click)="sortBy('factura_Id')">ID <span>{{ sortIndicator('factura_Id') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('cliente')"><button class="table-sort" type="button" (click)="sortBy('cliente')">Cliente <span>{{ sortIndicator('cliente') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('empleado')"><button class="table-sort" type="button" (click)="sortBy('empleado')">Empleado <span>{{ sortIndicator('empleado') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('subtotal')"><button class="table-sort" type="button" (click)="sortBy('subtotal')">Subtotal <span>{{ sortIndicator('subtotal') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('descuento')"><button class="table-sort" type="button" (click)="sortBy('descuento')">Descuento <span>{{ sortIndicator('descuento') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('total_Factura')"><button class="table-sort" type="button" (click)="sortBy('total_Factura')">Total factura <span>{{ sortIndicator('total_Factura') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('fecha_Creacion')"><button class="table-sort" type="button" (click)="sortBy('fecha_Creacion')">Fecha creación <span>{{ sortIndicator('fecha_Creacion') }}</span></button></th>
+          <th class="status-column" [attr.aria-sort]="ariaSort('status')"><button class="table-sort" type="button" (click)="sortBy('status')">Estado <span>{{ sortIndicator('status') }}</span></button></th>
+          <th class="actions-column">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -34,7 +59,7 @@
           <td>{{ invoice.factura_Id }}</td>
           <td>{{ invoice.cliente }}</td>
           <td>{{ invoice.empleado }}</td>
-          <td>
+          <td class="status-column">
             {{ invoice.subtotal | currency: "DOP " : "symbol" : "1.2-2" }}
           </td>
           <td>
@@ -45,10 +70,12 @@
           </td>
           <td>{{ invoice.fecha_Creacion | date: "dd/MM/yyyy HH:mm" }}</td>
           <td>
-            <span class="status active">Activo</span>
+            <span class="status" [class.active]="!isInvoiceInactive(invoice)" [class.inactive]="isInvoiceInactive(invoice)">
+              {{ isInvoiceInactive(invoice) ? 'Inactiva' : 'Activa' }}
+            </span>
           </td>
-          <td class="actions">
-            <button class="details-btn" (click)="viewInvoiceDetails(invoice.factura_Id)">
+          <td class="actions actions-column">
+            <button class="details-btn" (click)="viewInvoiceDetails(invoice)">
               <lucide-icon [img]="icons.eye" class="btn-icon"></lucide-icon>
               Ver detalle
             </button>
@@ -56,16 +83,64 @@
         </tr>
       </tbody>
     </table>
+    </div>
+  </div>
+
+  <footer class="pagination-card" *ngIf="!loading && invoices.length">
+    <div class="pagination-info">
+      <span>Página {{ pageNumber }} de {{ totalPages }}</span>
+      <small>Total registros: {{ totalCount }}</small>
+    </div>
+    <label class="pagination-size">Mostrar
+      <select [(ngModel)]="pageSize" (change)="changePageSize()">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </label>
+    <div class="pagination-actions">
+      <button type="button" (click)="previousPage()" [disabled]="pageNumber <= 1">Anterior</button>
+      <button type="button" (click)="nextPage()" [disabled]="pageNumber >= totalPages">Siguiente</button>
+    </div>
+  </footer>
+
+  <div class="empty-card" *ngIf="!loading && !errorMessage && !allInvoices.length">
+    No hay facturas registradas.
+  </div>
+  <div class="empty-card filtered-data-empty" *ngIf="!loading && !errorMessage && allInvoices.length && !invoices.length">
+    <strong>No encontramos facturas con esos filtros.</strong>
+    <button type="button" (click)="clearFilters()">Limpiar filtros</button>
   </div>
 </section>
 
-<div *ngIf="isDetailModalOpen" class="modal-overlay">
-  <div class="modal-container modal-lg">
+<div *ngIf="isDetailModalOpen" class="modal-overlay" (click)="closeDetailModal()">
+  <article class="modal-container" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="invoice-detail-title">
     <div class="modal-header">
-      <h2>Detalle de Factura</h2>
-      <button class="close-btn" (click)="closeDetailModal()">✕</button>
+      <div class="modal-title">
+        <div class="modal-icon"><lucide-angular [img]="icons.receipt" size="21"></lucide-angular></div>
+        <div>
+          <span>DETALLE DE FACTURA</span>
+          <h2 id="invoice-detail-title">Factura #{{ selectedInvoice?.factura_Id }}</h2>
+        </div>
+      </div>
+      <button class="close-btn" type="button" (click)="closeDetailModal()" aria-label="Cerrar detalle">
+        <lucide-angular [img]="icons.close" size="19"></lucide-angular>
+      </button>
     </div>
+
+    <div class="invoice-summary" *ngIf="selectedInvoice as invoice">
+      <div><span>Cliente</span><strong>{{ invoice.cliente }}</strong></div>
+      <div><span>Empleado</span><strong>{{ invoice.empleado }}</strong></div>
+      <div><span>Fecha</span><strong>{{ invoice.fecha_Creacion | date: "dd/MM/yyyy HH:mm" }}</strong></div>
+      <div class="summary-total"><span>Total</span><strong>{{ invoice.total_Factura | currency: "DOP " : "symbol" : "1.2-2" }}</strong></div>
+    </div>
+
     <div class="modal-body">
+      <div class="detail-loading" *ngIf="detailLoading"><div class="spinner"></div><span>Cargando productos...</span></div>
+      <div class="detail-error" *ngIf="detailError">{{ detailError }}</div>
+
+      <div class="detail-table" *ngIf="!detailLoading && !detailError && details.length">
       <table>
         <thead>
           <tr>
@@ -84,9 +159,12 @@
           </tr>
         </tbody>
       </table>
+      </div>
+      <div class="detail-empty" *ngIf="!detailLoading && !detailError && !details.length">Esta factura no contiene productos.</div>
     </div>
     <div class="modal-footer">
-      <button class="cancel-btn" (click)="closeDetailModal()">Cerrar</button>
+      <span>{{ details.length }} {{ details.length === 1 ? 'producto' : 'productos' }}</span>
+      <button class="cancel-btn" type="button" (click)="closeDetailModal()">Cerrar detalle</button>
     </div>
-  </div>
+  </article>
 </div>

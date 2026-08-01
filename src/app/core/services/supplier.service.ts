@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateSupplier, Supplier } from '../models/supplier.model';
+import { CreateSupplier, Supplier, UpdateSupplier } from '../models/supplier.model';
 import { PaginatedResult } from './PaginatedResult';
 
 @Injectable({
@@ -24,5 +24,9 @@ export class SupplierService {
 
     createSupplier(supplier: CreateSupplier): Observable<any> {
         return this.http.post(`${this.apiUrl}CreateSupplier`, supplier)
+    }
+
+    updateSupplier(id: number, supplier: UpdateSupplier): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}UpdateSupplier/${id}`, supplier);
     }
 }

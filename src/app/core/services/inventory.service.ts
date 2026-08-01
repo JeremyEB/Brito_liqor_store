@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateProduct, Products } from '../models/product.model';
+import { CreateProduct, Products, UpdateProduct } from '../models/product.model';
 import { Category } from '../models/category.model';
 import { PaginatedResult } from './PaginatedResult';
 
@@ -29,5 +29,9 @@ export class InventoryServices {
     
     createProduct(product: CreateProduct): Observable<any> {
         return this.http.post(`${this.apiUrl}CreateProduct`, product);
+    }
+
+    updateProduct(id: number, product: UpdateProduct): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}UpdateProduct/${id}`, product);
     }
 }

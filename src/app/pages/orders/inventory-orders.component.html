@@ -1,0 +1,156 @@
+<section class="orders-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ABASTECIMIENTO</span>
+      <h1>Pedidos de inventario</h1>
+      <p>Consulta las entradas registradas y el detalle de cada compra.</p>
+    </div>
+    <button class="add-order-btn" type="button" (click)="createOrder()">
+      <lucide-angular [img]="icons.add" size="18"></lucide-angular>
+      Nuevo pedido
+    </button>
+  </header>
+
+  <section *ngIf="!loading && !errorMessage && allEntries.length" class="data-filters">
+    <label class="data-filter search-filter">
+      <span>Buscar pedidos</span>
+      <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()"
+        placeholder="Número, suplidor, empleado, factura u observación" />
+    </label>
+    <label class="data-filter">
+      <span>Estado</span>
+      <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </label>
+    <div class="filter-result">
+      <span><strong>{{ totalCount }}</strong> {{ totalCount === 1 ? 'pedido' : 'pedidos' }}</span>
+      <button *ngIf="searchTerm || statusFilter !== 'all'" type="button" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </section>
+
+  <div class="feedback loading" *ngIf="loading">
+    <span class="spinner"></span> Cargando pedidos...
+  </div>
+  <div class="feedback error" *ngIf="errorMessage && !loading">
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="loadEntries()">Reintentar</button>
+  </div>
+
+  <article class="table-card" *ngIf="!loading && entries.length">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th [attr.aria-sort]="ariaSort('id')"><button class="table-sort" type="button" (click)="sortBy('id')">Pedido <span>{{ sortIndicator('id') }}</span></button></th>
+            <th [attr.aria-sort]="ariaSort('supplierName')"><button class="table-sort" type="button" (click)="sortBy('supplierName')">Suplidor <span>{{ sortIndicator('supplierName') }}</span></button></th>
+            <th [attr.aria-sort]="ariaSort('employeeName')"><button class="table-sort" type="button" (click)="sortBy('employeeName')">Empleado <span>{{ sortIndicator('employeeName') }}</span></button></th>
+            <th [attr.aria-sort]="ariaSort('supplierInvoiceNumber')"><button class="table-sort" type="button" (click)="sortBy('supplierInvoiceNumber')">Factura suplidor <span>{{ sortIndicator('supplierInvoiceNumber') }}</span></button></th>
+            <th [attr.aria-sort]="ariaSort('productLines')"><button class="table-sort" type="button" (click)="sortBy('productLines')">Productos <span>{{ sortIndicator('productLines') }}</span></button></th>
+            <th [attr.aria-sort]="ariaSort('totalUnits')"><button class="table-sort" type="button" (click)="sortBy('totalUnits')">Unidades <span>{{ sortIndicator('totalUnits') }}</span></button></th>
+            <th [attr.aria-sort]="ariaSort('totalPurchase')"><button class="table-sort" type="button" (click)="sortBy('totalPurchase')">Total compra <span>{{ sortIndicator('totalPurchase') }}</span></button></th>
+            <th [attr.aria-sort]="ariaSort('createdDate')"><button class="table-sort" type="button" (click)="sortBy('createdDate')">Fecha <span>{{ sortIndicator('createdDate') }}</span></button></th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let entry of entries">
+            <td><span class="order-id">#{{ entry.id }}</span></td>
+            <td class="primary-cell">{{ entry.supplierName }}</td>
+            <td>{{ entry.employeeName }}</td>
+            <td>{{ entry.supplierInvoiceNumber || '—' }}</td>
+            <td>{{ entry.productLines | number }}</td>
+            <td>{{ entry.totalUnits | number }}</td>
+            <td class="money">{{ entry.totalPurchase | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+            <td>{{ entry.createdDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <button class="detail-btn" type="button" (click)="openDetail(entry.id)">
+                <lucide-angular [img]="icons.view" size="15"></lucide-angular>
+                Ver detalle
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <div class="empty-card" *ngIf="!loading && !allEntries.length && !errorMessage">
+    <lucide-angular [img]="icons.add" size="28"></lucide-angular>
+    <strong>No hay pedidos registrados</strong>
+    <span>Registra la primera entrada para aumentar las existencias.</span>
+  </div>
+  <div class="empty-card filtered-data-empty" *ngIf="!loading && allEntries.length && !entries.length && !errorMessage">
+    <strong>No encontramos pedidos con esos filtros.</strong>
+    <button type="button" (click)="clearFilters()">Limpiar filtros</button>
+  </div>
+
+  <footer class="pagination-card" *ngIf="!loading && entries.length">
+    <div>
+      <span>Página {{ pageNumber }} de {{ totalPages }}</span>
+      <small>{{ totalCount }} pedidos registrados</small>
+    </div>
+    <label>Mostrar
+      <select [(ngModel)]="pageSize" (change)="changePageSize()">
+        <option [ngValue]="5">5</option><option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option><option [ngValue]="50">50</option>
+        <option [ngValue]="100">100</option>
+      </select>
+    </label>
+    <div class="page-actions">
+      <button type="button" (click)="previousPage()" [disabled]="pageNumber <= 1">Anterior</button>
+      <button type="button" (click)="nextPage()" [disabled]="pageNumber >= totalPages">Siguiente</button>
+    </div>
+  </footer>
+</section>
+
+<div class="modal-overlay" *ngIf="detailLoading || selectedEntry || detailError" (click)="closeDetail()">
+  <article class="detail-modal" (click)="$event.stopPropagation()">
+    <header>
+      <div>
+        <span class="eyebrow">DETALLE DEL PEDIDO</span>
+        <h2>{{ selectedEntry ? 'Pedido #' + selectedEntry.id : 'Consultando pedido' }}</h2>
+      </div>
+      <button class="close-btn" type="button" (click)="closeDetail()" aria-label="Cerrar detalle">
+        <lucide-angular [img]="icons.close" size="19"></lucide-angular>
+      </button>
+    </header>
+
+    <div class="modal-loading" *ngIf="detailLoading"><span class="spinner"></span> Cargando detalle...</div>
+    <div class="modal-error" *ngIf="detailError">{{ detailError }}</div>
+
+    <ng-container *ngIf="selectedEntry as entry">
+      <section class="detail-summary">
+        <div><span>Suplidor</span><strong>{{ entry.supplierName }}</strong></div>
+        <div><span>Empleado</span><strong>{{ entry.employeeName }}</strong></div>
+        <div><span>Factura suplidor</span><strong>{{ entry.supplierInvoiceNumber || 'Sin número' }}</strong></div>
+        <div><span>Fecha</span><strong>{{ entry.createdDate | date: 'dd MMM yyyy, HH:mm' }}</strong></div>
+      </section>
+
+      <div class="observation" *ngIf="entry.observation">
+        <span>Observación</span><p>{{ entry.observation }}</p>
+      </div>
+
+      <div class="detail-table">
+        <table>
+          <thead><tr><th>Producto</th><th>Cantidad</th><th>Costo unitario</th><th>Total línea</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let detail of entry.details">
+              <td class="primary-cell">{{ detail.productName }}</td>
+              <td>{{ detail.quantity | number }}</td>
+              <td>{{ detail.unitCost | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+              <td class="money">{{ detail.lineTotal | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="detail-total">
+        <span>Total de la compra</span>
+        <strong>{{ entry.totalPurchase | currency: 'DOP ' : 'symbol' : '1.2-2' }}</strong>
+      </footer>
+    </ng-container>
+  </article>
+</div>

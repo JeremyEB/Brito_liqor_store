@@ -336,3 +336,13 @@ tbody tr:hover {
   background: #1B1B1B;
   color: white;
 }
+
+.field-error {
+  color: #ef9292;
+  font-size: 11px;
+}
+
+.modal-form .form-group input.invalid-input {
+  border-color: #b94747;
+  box-shadow: 0 0 0 3px rgba(185, 71, 71, 0.12);
+}

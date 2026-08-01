@@ -1,0 +1,92 @@
+<section class="create-order-page">
+  <header class="page-header">
+    <div>
+      <button class="back-btn" type="button" (click)="goBack()">
+        <lucide-angular [img]="icons.back" size="16"></lucide-angular> Volver a pedidos
+      </button>
+      <span class="eyebrow">NUEVA ENTRADA</span>
+      <h1>Registrar pedido</h1>
+      <p>Agrega los productos recibidos para actualizar sus existencias.</p>
+    </div>
+    <div class="header-icon"><lucide-angular [img]="icons.order" size="25"></lucide-angular></div>
+  </header>
+
+  <div class="feedback" *ngIf="loading"><span class="spinner"></span> Cargando datos del pedido...</div>
+  <div class="feedback error" *ngIf="loadError">
+    <span>{{ loadError }}</span><button type="button" (click)="loadFormData()">Reintentar</button>
+  </div>
+
+  <div class="order-layout" *ngIf="!loading && !loadError">
+    <main class="form-column">
+      <article class="form-card">
+        <div class="card-heading"><span>1</span><div><h2>Información del pedido</h2><p>Identifica al suplidor y al responsable de recibirlo.</p></div></div>
+        <div class="form-grid">
+          <label><span>Suplidor *</span>
+            <select [(ngModel)]="supplierId"><option [ngValue]="null">Seleccione un suplidor</option><option *ngFor="let supplier of suppliers" [ngValue]="supplier.id">{{ supplier.name_Supply }}</option></select>
+          </label>
+          <label><span>Empleado responsable *</span>
+            <select [(ngModel)]="employeeId"><option [ngValue]="null">Seleccione un empleado</option><option *ngFor="let employee of employees" [ngValue]="employee.id">{{ employee.name }} {{ employee.last_Name }}</option></select>
+          </label>
+          <label><span>Factura del suplidor</span><input type="text" maxlength="80" [(ngModel)]="supplierInvoiceNumber" placeholder="Ej. FAC-2026-00125" /></label>
+          <label class="full"><span>Observación</span><textarea rows="3" maxlength="500" [(ngModel)]="observation" placeholder="Notas sobre la entrega o reposición..."></textarea></label>
+        </div>
+      </article>
+
+      <article class="form-card">
+        <div class="card-heading"><span>2</span><div><h2>Productos recibidos</h2><p>Actualiza costo, margen y precio de venta según esta compra.</p></div></div>
+        <div class="product-builder">
+          <label class="product-select"><span>Producto</span>
+            <select [(ngModel)]="selectedProductId" (ngModelChange)="selectProduct()"><option [ngValue]="null">Seleccione un producto</option><option *ngFor="let product of products" [ngValue]="product.id">{{ product.product_Name }} · Stock actual: {{ product.amount }}</option></select>
+          </label>
+          <label><span>Cantidad</span><input type="number" min="1" step="1" [(ngModel)]="selectedQuantity" /></label>
+          <label><span>Costo unitario</span><input type="number" min="0" step="0.01" [(ngModel)]="selectedUnitCost" (change)="recalculateSelectedPrice()" /></label>
+          <label><span>Margen %</span><input type="number" min="0" step="0.01" [(ngModel)]="selectedProfitMargin" (change)="recalculateSelectedPrice()" /></label>
+          <label><span>Precio final</span><input type="number" min="0" step="0.01" [(ngModel)]="selectedFinalPrice" /></label>
+          <button class="add-line-btn" type="button" (click)="addLine()"><lucide-angular [img]="icons.add" size="16"></lucide-angular>Agregar</button>
+        </div>
+        <div
+          class="pricing-warning builder-warning"
+          *ngIf="selectedProductId && isPriceBelowMargin({ unitCost: selectedUnitCost, profitMargin: selectedProfitMargin, finalPrice: selectedFinalPrice })"
+        >
+          El precio final está por debajo del margen indicado. Precio sugerido:
+          {{ calculateSuggestedPrice(selectedUnitCost, selectedProfitMargin) | currency: 'DOP ' : 'symbol' : '1.2-2' }}
+        </div>
+
+        <div class="lines-table" *ngIf="lines.length; else noLines">
+          <table>
+            <thead><tr><th>Producto</th><th>Cantidad</th><th>Costo unitario</th><th>Margen</th><th>Precio final</th><th>Total compra</th><th></th></tr></thead>
+            <tbody>
+              <tr *ngFor="let line of lines">
+                <td class="product-name">{{ line.productName }}</td>
+                <td><input class="table-input quantity" type="number" min="1" step="1" [(ngModel)]="line.quantity" (change)="normalizeLine(line)" /></td>
+                <td><input class="table-input" type="number" min="0" step="0.01" [(ngModel)]="line.unitCost" (change)="recalculateLinePrice(line)" /></td>
+                <td><input class="table-input margin" type="number" min="0" step="0.01" [(ngModel)]="line.profitMargin" (change)="recalculateLinePrice(line)" /></td>
+                <td>
+                  <input class="table-input" type="number" min="0" step="0.01" [(ngModel)]="line.finalPrice" (change)="normalizeLine(line)" />
+                  <small class="pricing-warning" *ngIf="isPriceBelowMargin(line)">
+                    Sugerido: {{ calculateSuggestedPrice(line.unitCost, line.profitMargin) | currency: 'DOP ' : 'symbol' : '1.2-2' }}
+                  </small>
+                </td>
+                <td class="money">{{ line.quantity * line.unitCost | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+                <td><button class="remove-btn" type="button" (click)="removeLine(line.productId)" aria-label="Quitar producto"><lucide-angular [img]="icons.remove" size="16"></lucide-angular></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noLines><div class="empty-lines">Agrega productos para construir el pedido.</div></ng-template>
+      </article>
+    </main>
+
+    <aside class="summary-card">
+      <span class="eyebrow">RESUMEN</span><h2>Total estimado</h2>
+      <div class="summary-row"><span>Productos diferentes</span><strong>{{ lines.length }}</strong></div>
+      <div class="summary-row"><span>Unidades recibidas</span><strong>{{ totalUnits | number }}</strong></div>
+      <div class="summary-total"><span>Total de la compra</span><strong>{{ estimatedTotal | currency: 'DOP ' : 'symbol' : '1.2-2' }}</strong></div>
+      <p class="server-note">El servidor calculará nuevamente los totales y actualizará el inventario al guardar.</p>
+      <button class="save-btn" type="button" (click)="saveOrder()" [disabled]="saving || !lines.length">
+        <lucide-angular [img]="icons.save" size="17"></lucide-angular>{{ saving ? 'Registrando...' : 'Registrar pedido' }}
+      </button>
+      <button class="cancel-btn" type="button" (click)="goBack()" [disabled]="saving">Cancelar</button>
+    </aside>
+  </div>
+</section>

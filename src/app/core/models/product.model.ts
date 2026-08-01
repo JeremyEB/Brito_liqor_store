@@ -5,11 +5,12 @@ export interface Products {
     price: number;
     profit_Margins: number;
     amount: number;
-    expired_Date: number;
-    description: number;
+    expired_Date: string | null;
+    description: string;
+    categoria_Id: number;
     is_Inactive: boolean;
-    created_Date: Date;
-    modified_Date: Date;
+    created_Date: string;
+    modified_Date: string | null;
 }
 
 export interface CreateProduct {
@@ -27,4 +28,9 @@ export interface Product {
   name_Product: string;
   price: number;
   amount: number;
+}
+
+export interface UpdateProduct extends CreateProduct {
+    expired_Date: string | null;
+    is_Inactive: boolean;
 }

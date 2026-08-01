@@ -338,3 +338,31 @@ select:focus {
     justify-content: space-between;
   }
 }
+
+.price-suggestion {
+  display: block;
+  margin-top: 7px;
+  color: #bda17d;
+  font-size: 11px;
+}
+
+.price-warning {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border: 1px solid rgba(224, 169, 70, 0.45);
+  border-radius: 7px;
+  background: rgba(115, 76, 17, 0.18);
+  color: #dfc18a;
+  font-size: 11px;
+  line-height: 1.45;
+
+  strong {
+    display: block;
+    color: #f0cf91;
+  }
+}
+
+.modal-form input.price-warning-input {
+  border-color: #d8a13f;
+  box-shadow: 0 0 0 2px rgba(216, 161, 63, 0.12);
+}

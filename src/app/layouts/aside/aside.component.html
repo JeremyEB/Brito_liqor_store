@@ -1,38 +1,47 @@
 <aside class="sidebar">
   <div class="logo">
     <div class="logo-icon">BLS</div>
-    <div>
-      <h1>Brito Liqor Store</h1>
+    <div class="logo-copy">
+      <h1>Brito Liquor Store</h1>
       <span>Premium Spirits Admin</span>
     </div>
   </div>
 
-  <nav class="nav">
+  <nav class="nav" aria-label="Navegación principal">
+    <span class="nav-heading">MENÚ PRINCIPAL</span>
+
+    <!-- La visibilidad del menú no sustituye la autorización del backend. -->
     <a
-      *ngFor="let item of menuItems"
+      *ngFor="let item of visibleMenuItems"
       class="nav-item"
       routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
       [routerLink]="item.route"
     >
-      <lucide-angular [img]="item.icon" size="18"></lucide-angular>
+      <lucide-angular [img]="item.icon" size="17"></lucide-angular>
       <span>{{ item.label }}</span>
     </a>
   </nav>
 
   <div class="sidebar-footer">
-    <button class="invoice-btn">
+    <a
+      *ngIf="employee?.role === 'Administrador' || employee?.role === 'Supervisor' || employee?.role === 'Cajero'"
+      class="invoice-btn"
+      routerLink="/crear/factura"
+    >
       <lucide-angular [img]="icons.plus" size="16"></lucide-angular>
-      Create New Invoice
-    </button>
-
-    <a class="footer-link">
-      <lucide-angular [img]="icons.settings" size="17"></lucide-angular>
-      Settings
+      Nueva factura
     </a>
 
-    <a class="footer-link">
-      <lucide-angular [img]="icons.support" size="17"></lucide-angular>
-      Support
-    </a>
+    <div class="employee-card">
+      <div class="avatar">{{ employeeInitials }}</div>
+      <div class="employee-info">
+        <strong>{{ employee?.fullName || 'Usuario' }}</strong>
+        <span>{{ employee?.role || 'Sin rol' }}</span>
+      </div>
+      <button type="button" class="logout-button" (click)="logout()" aria-label="Cerrar sesión">
+        <lucide-angular [img]="icons.logout" size="17"></lucide-angular>
+      </button>
+    </div>
   </div>
 </aside>

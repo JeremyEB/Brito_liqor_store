@@ -23,3 +23,7 @@ export interface Client {
   name: string;
   last_Name: string;
 }
+
+export interface UpdateClient extends CreateClient {
+  is_Inactive: boolean;
+}

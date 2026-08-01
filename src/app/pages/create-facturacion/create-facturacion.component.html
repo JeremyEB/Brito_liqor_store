@@ -15,29 +15,34 @@
     </div>
   </div>
 
-  <div class="invoice-layout">
+  <div *ngIf="loading" class="loading-card">Cargando datos de la factura...</div>
+  <div *ngIf="loadError" class="error-card">{{ loadError }}</div>
+
+  <div class="invoice-layout" *ngIf="!loading && !loadError">
     <div class="invoice-main-card">
       <h2>Datos de la factura</h2>
 
       <div class="form-grid">
         <div class="form-group">
           <label>Cliente</label>
-          <select [(ngModel)]="clientId">
-            <option [ngValue]="null">Seleccione un cliente</option>
-            <option *ngFor="let client of clients" [ngValue]="client.id">
-              {{ client.name }} {{client.last_Name}}
-            </option>
-          </select>
+          <app-searchable-select
+            [options]="clientOptions"
+            [(value)]="clientId"
+            placeholder="Seleccione un cliente"
+            searchPlaceholder="Escriba el nombre o apellido del cliente"
+            emptyText="No encontramos clientes con ese nombre"
+          />
         </div>
 
         <div class="form-group">
           <label>Empleado</label>
-          <select [(ngModel)]="employeeId">
-            <option [ngValue]="null">Seleccione un empleado</option>
-            <option *ngFor="let employee of employees" [ngValue]="employee.id">
-              {{ employee.name }} {{employee.last_Name}}
-            </option>
-          </select>
+          <app-searchable-select
+            [options]="employeeOptions"
+            [(value)]="employeeId"
+            placeholder="Seleccione un empleado"
+            searchPlaceholder="Escriba el nombre o apellido del empleado"
+            emptyText="No encontramos empleados con ese nombre"
+          />
         </div>
       </div>
 
@@ -47,12 +52,13 @@
         <div class="product-row">
           <div class="form-group product-select">
             <label>Producto</label>
-            <select [(ngModel)]="selectedProductId">
-              <option [ngValue]="null">Seleccione un producto</option>
-              <option *ngFor="let product of products" [ngValue]="product.id">
-                {{ product.name_Product }} - DOP {{ product.price | number:'1.2-2' }} - Stock: {{ product.amount }}
-              </option>
-            </select>
+            <app-searchable-select
+              [options]="productOptions"
+              [(value)]="selectedProductId"
+              placeholder="Seleccione un producto"
+              searchPlaceholder="Escriba el nombre del producto"
+              emptyText="No encontramos productos con ese nombre"
+            />
           </div>
 
           <div class="form-group quantity-input">
@@ -122,7 +128,86 @@
 
       <div class="discount-group">
         <label>Descuento</label>
-        <input type="number" min="0" [(ngModel)]="discount">
+        <select [(ngModel)]="discountPercent" aria-label="Porcentaje de descuento">
+          <option *ngFor="let option of discountOptions" [ngValue]="option">
+            {{ option === 0 ? 'Sin descuento' : option + '%' }}
+          </option>
+        </select>
+        <div class="discount-value" *ngIf="discountPercent > 0">
+          <span>Se descontarán</span>
+          <strong>- DOP {{ discountAmount() | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="payment-group">
+        <label>Modalidad de pago</label>
+        <select [(ngModel)]="paymentMode" (ngModelChange)="onPaymentModeChange()">
+          <option [ngValue]="'cash'">Efectivo</option>
+          <option [ngValue]="'card'">Tarjeta</option>
+          <option [ngValue]="'mixed'">Mixto</option>
+        </select>
+
+        <ng-container *ngIf="paymentMode === 'cash'">
+          <label class="payment-field cash-received-field">
+            <span>Monto recibido</span>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              [(ngModel)]="cashReceived"
+              placeholder="0.00"
+            />
+          </label>
+          <div class="cash-status" [class.insufficient]="cashShortfall() > 0">
+            <div>
+              <span>Total a cobrar</span>
+              <strong>DOP {{ total() | number:'1.2-2' }}</strong>
+            </div>
+            <div *ngIf="cashShortfall() === 0">
+              <span>Devuelta</span>
+              <strong class="change">DOP {{ cashChange() | number:'1.2-2' }}</strong>
+            </div>
+            <div *ngIf="cashShortfall() > 0">
+              <span>Efectivo faltante</span>
+              <strong>DOP {{ cashShortfall() | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="paymentMode === 'mixed'">
+          <label class="payment-field">
+            <span>Monto en efectivo</span>
+            <input
+              type="number"
+              min="0.01"
+              [max]="total()"
+              step="0.01"
+              [(ngModel)]="mixedCashAmount"
+            />
+          </label>
+          <div class="payment-breakdown card-part">
+            <span>Restante en tarjeta</span>
+            <strong>DOP {{ mixedCardAmount() | number:'1.2-2' }}</strong>
+          </div>
+        </ng-container>
+
+        <div class="card-fields" *ngIf="paymentMode === 'card' || paymentMode === 'mixed'">
+          <label class="payment-field">
+            <span>Referencia de aprobación</span>
+            <input type="text" maxlength="100" [(ngModel)]="cardReference" placeholder="Ej. AP-845921" />
+          </label>
+          <label class="payment-field">
+            <span>Últimos 4 dígitos</span>
+            <input
+              type="text"
+              maxlength="4"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              [(ngModel)]="cardLastDigits"
+              placeholder="0000"
+            />
+          </label>
+        </div>
       </div>
 
       <div class="summary-total">
@@ -130,9 +215,9 @@
         <strong>DOP {{ total() | number:'1.2-2' }}</strong>
       </div>
 
-      <button class="btn-save" (click)="saveInvoice()">
+      <button class="btn-save" (click)="saveInvoice()" [disabled]="saving">
         <lucide-angular [img]="icons.save"></lucide-angular>
-        Guardar Factura
+        {{ saving ? 'Guardando...' : 'Guardar Factura' }}
       </button>
 
       <button class="btn-reset" (click)="resetInvoice()">

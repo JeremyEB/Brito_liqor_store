@@ -1,0 +1,100 @@
+<main class="login-page">
+  <section class="brand-panel" aria-label="Brito Liquor Store">
+    <div class="brand-content">
+      <div class="brand-mark">
+        <lucide-angular [img]="icons.wine" size="30"></lucide-angular>
+      </div>
+      <span class="eyebrow">BRITO LIQUOR STORE</span>
+      <h1>Gestión precisa.<br />Servicio excepcional.</h1>
+      <p>
+        Accede al centro operativo para administrar ventas, inventario,
+        pedidos y clientes.
+      </p>
+      <div class="security-note">
+        <lucide-angular [img]="icons.shield" size="18"></lucide-angular>
+        <span>Acceso exclusivo para personal autorizado</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-panel">
+    <article class="login-card">
+      <header>
+        <span class="mobile-brand">BRITO LIQUOR STORE</span>
+        <h2>Iniciar sesión</h2>
+        <p>Ingresa tus credenciales para continuar.</p>
+      </header>
+
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span>Cédula</span>
+          <div
+            class="input-shell"
+            [class.invalid]="loginForm.controls.cedula.invalid && loginForm.controls.cedula.touched"
+          >
+            <lucide-angular [img]="icons.user" size="17"></lucide-angular>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="username"
+              maxlength="13"
+              placeholder="000-0000000-0"
+              formControlName="cedula"
+              appDominicanCedulaMask
+            />
+          </div>
+          <small
+            class="field-error"
+            *ngIf="loginForm.controls.cedula.invalid && loginForm.controls.cedula.touched"
+          >
+            Cédula inválida
+          </small>
+        </label>
+
+        <label class="field">
+          <span>Contraseña</span>
+          <div
+            class="input-shell"
+            [class.invalid]="loginForm.controls.password.invalid && loginForm.controls.password.touched"
+          >
+            <lucide-angular [img]="icons.lock" size="17"></lucide-angular>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              placeholder="Ingresa tu contraseña"
+              formControlName="password"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              <lucide-angular
+                [img]="showPassword ? icons.eyeOff : icons.eye"
+                size="17"
+              ></lucide-angular>
+            </button>
+          </div>
+          <small
+            class="field-error"
+            *ngIf="loginForm.controls.password.invalid && loginForm.controls.password.touched"
+          >
+            La contraseña es obligatoria
+          </small>
+        </label>
+
+        <button class="submit-button" type="submit" [disabled]="loading">
+          <span class="button-spinner" *ngIf="loading"></span>
+          <lucide-angular *ngIf="!loading" [img]="icons.login" size="18"></lucide-angular>
+          {{ loading ? 'Verificando...' : 'Ingresar al sistema' }}
+        </button>
+      </form>
+
+      <footer>
+        <span>¿Problemas para acceder?</span>
+        <strong>Contacta al administrador del sistema.</strong>
+      </footer>
+    </article>
+  </section>
+</main>

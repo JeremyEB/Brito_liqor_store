@@ -15,3 +15,7 @@ export interface CreateSupplier {
     phone?: string;
     rnc?: string;
 }
+
+export interface UpdateSupplier extends CreateSupplier {
+  is_Inactive: boolean;
+}

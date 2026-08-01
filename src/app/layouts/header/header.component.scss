@@ -57,12 +57,17 @@
   align-items: center;
   gap: 12px;
 
-  img {
+  .avatar {
     width: 34px;
     height: 34px;
     border-radius: 8px;
-    object-fit: cover;
     border: 1px solid #8f6a3a;
+    display: grid;
+    place-items: center;
+    background: #2a1c1c;
+    color: #f3e6df;
+    font-size: 12px;
+    font-weight: 700;
   }
 }
 

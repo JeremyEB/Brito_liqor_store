@@ -1,113 +1,48 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { LogOut, LucideAngularModule, Plus } from 'lucide-angular';
+import { AuthenticatedEmployee } from '../../core/models/auth.model';
+import { AuthService } from '../../core/services/auth.service';
 import {
-  LayoutDashboard,
-  ShoppingBag,
-  Package,
-  ReceiptText,
-  Settings,
-  HelpCircle,
-  Plus,
-  Truck,
-  Users,
-  UserRound,
-  Wine,
-  Warehouse,
-  ShoppingCart,
-  ChartColumn,
-  CreditCard,
-  CircleDollarSign,
-  BadgeDollarSign,
-  ClipboardList
-} from 'lucide-angular';
+  getSidebarMenuForRole,
+  SidebarMenuItem,
+} from './sidebar-menu.config';
 
 @Component({
   selector: 'app-aside',
   standalone: true,
   imports: [
+    CommonModule,
     RouterLink,
     RouterLinkActive,
     LucideAngularModule,
-    CommonModule
   ],
   templateUrl: './aside.component.html',
-  styleUrl: './aside.component.scss'
+  styleUrl: './aside.component.scss',
 })
 export class AsideComponent {
+  readonly icons = { logout: LogOut, plus: Plus };
+  readonly employee: AuthenticatedEmployee | null;
+  readonly visibleMenuItems: SidebarMenuItem[];
 
-  icons = {
-    dashboard: LayoutDashboard,
-    suplidores: Truck,
-    clientes: Users,
-    empleados: UserRound,
-    productos: Wine,
-    inventory: Warehouse,
-    pos: ShoppingCart,
-    facturas: ReceiptText,
-    reportes: ChartColumn,
-    pagos: CreditCard,
-    ingresos: CircleDollarSign,
-    finanzas: BadgeDollarSign,
-    ordenes: ClipboardList,
-    settings: Settings,
-    support: HelpCircle,
-    plus: Plus
-  };
+  constructor(
+    private readonly authService: AuthService,
+    private readonly router: Router,
+  ) {
+    this.employee = this.authService.getAuthenticatedEmployee();
+    this.visibleMenuItems = getSidebarMenuForRole(this.employee?.role);
+  }
 
-  menuItems = [
-    {
-      label: 'Dashboard',
-      icon: this.icons.dashboard,
-      route: '/dashboard'
-    },
+  get employeeInitials(): string {
+    const names = this.employee?.fullName.trim().split(/\s+/).filter(Boolean) ?? [];
+    if (!names.length) return 'US';
 
-    {
-      label: 'Clientes',
-      icon: this.icons.clientes,
-      route: '/clientes'
-    },
+    return `${names[0][0] ?? ''}${names.at(-1)?.[0] ?? ''}`.toUpperCase();
+  }
 
-    {
-      label: 'Empleados',
-      icon: this.icons.empleados,
-      route: '/empleados'
-    },
-
-    {
-      label: 'Suplidores',
-      icon: this.icons.suplidores,
-      route: '/suplidores'
-    },
-
-    {
-      label: 'Productos',
-      icon: this.icons.productos,
-      route: '/productos'
-    },
-
-    {
-      label: 'Inventario',
-      icon: this.icons.inventory,
-      route: '/inventario'
-    },
-
-    {
-      label: 'Punto de Venta',
-      icon: this.icons.pos,
-      route: '/pos'
-    },
-
-    {
-      label: 'Facturación',
-      icon: this.icons.facturas,
-      route: '/facturacion'
-    },
-    {
-      label: 'Reportes',
-      icon: this.icons.reportes,
-      route: '/reportes'
-    }
-  ];
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
 }

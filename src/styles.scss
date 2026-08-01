@@ -13,3 +13,524 @@ body {
   color: #f5e9df;
   font-family: 'Inter', sans-serif;
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.edit-btn {
+  min-width: 82px;
+  border: 1px solid #8f6a3a;
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, #2b2119 0%, #1b1714 100%);
+  color: #f3dfc1;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+  transition: background 160ms ease, border-color 160ms ease,
+    color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.edit-btn:hover {
+  border-color: #c49355;
+  background: linear-gradient(180deg, #3a2a1d 0%, #241b15 100%);
+  color: #fff2dc;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 25%);
+  transform: translateY(-1px);
+}
+
+.edit-btn:focus-visible {
+  outline: 2px solid #d4a15f;
+  outline-offset: 3px;
+}
+
+.edit-btn:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.edit-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.status.inactive {
+  color: #c9b8b0;
+  background: #3a3030;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.data-filters {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(150px, 190px) auto;
+  gap: 16px;
+  align-items: end;
+  background: #171717;
+  border: 1px solid #3a2828;
+  border-radius: 8px;
+}
+
+.data-filters.inventory-filters {
+  grid-template-columns: minmax(240px, 1fr) minmax(150px, 190px) minmax(140px, 170px) auto;
+}
+
+.data-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.data-filter > span {
+  color: #c9aaa3;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+
+.data-filter input,
+.data-filter select {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  color: #f5e9df;
+  background: #111;
+  border: 1px solid #4a332c;
+  border-radius: 6px;
+  outline: none;
+}
+
+.data-filter input:focus,
+.data-filter select:focus {
+  border-color: #e3b75c;
+  box-shadow: 0 0 0 3px rgb(227 183 92 / 12%);
+}
+
+.filter-result {
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 5px;
+  color: #a79b95;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.filter-result strong {
+  color: #e3b75c;
+}
+
+.filter-result button,
+.filtered-data-empty button {
+  padding: 0;
+  color: #d4a66a;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.table-sort span {
+  color: #8d7771;
+  font-size: 15px;
+}
+
+.table-sort:hover,
+.table-sort:focus-visible {
+  color: #f0c76e;
+  outline: none;
+}
+
+th[aria-sort='ascending'] .table-sort span,
+th[aria-sort='descending'] .table-sort span {
+  color: #e3b75c;
+}
+
+.filtered-data-empty {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .data-filters,
+  .data-filters.inventory-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-result {
+    align-items: flex-start;
+  }
+}
+
+.billing-page > .pagination-card {
+  margin-top: 18px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #1b1b1b;
+  border: 1px solid rgb(139 94 60 / 35%);
+  border-radius: 12px;
+}
+
+.inventory-page > .pagination-card,
+.employees-page > .pagination-card,
+.billing-page > .pagination-card {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border: 1px solid #3a2d2b;
+  border-radius: 10px;
+  background: #171515;
+  box-shadow: none;
+  color: #a89b96;
+  font-size: 11px;
+}
+
+.inventory-page .pagination-info span,
+.employees-page .pagination-info span,
+.billing-page .pagination-info span {
+  color: #d9cbc4;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.inventory-page .pagination-info small,
+.employees-page .pagination-info small,
+.billing-page .pagination-info small {
+  color: #716864;
+  font-size: 10px;
+}
+
+.inventory-page .pagination-actions button,
+.employees-page .pagination-actions button,
+.billing-page .pagination-actions button {
+  height: auto;
+  padding: 7px 11px;
+  border: 1px solid #574038;
+  border-radius: 6px;
+  background: transparent;
+  color: #d5c5bd;
+  font-size: 11px;
+}
+
+.inventory-page .pagination-size select,
+.employees-page .pagination-size select,
+.billing-page .pagination-size select {
+  height: auto;
+  padding: 6px 8px;
+  border: 1px solid #4c3935;
+  border-radius: 6px;
+  background: #100f0f;
+  font-size: 11px;
+}
+
+.inventory-page,
+.employees-page,
+.billing-page {
+  width: 100%;
+}
+
+.inventory-page > .data-filters,
+.employees-page > .data-filters,
+.billing-page > .data-filters,
+.inventory-page > .pagination-card,
+.employees-page > .pagination-card,
+.billing-page > .pagination-card,
+.inventory-page > .table-card,
+.employees-page > .table-card,
+.billing-page > .table-card {
+  width: 100%;
+  max-width: none;
+}
+
+.inventory-page > .table-card,
+.employees-page > .table-card,
+.billing-page > .table-card {
+  overflow: hidden;
+  border: 1px solid #3b2e2b;
+  border-radius: 12px;
+  background: #151414;
+}
+
+.inventory-page .table-scroll,
+.employees-page .table-scroll,
+.billing-page > .table-card > .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-color: #654a38 #171414;
+  scrollbar-width: thin;
+}
+
+.inventory-page .table-scroll table {
+  min-width: 1260px;
+}
+
+.employees-page .table-scroll table {
+  min-width: 1080px;
+}
+
+.billing-page > .table-card > .table-scroll table {
+  min-width: 1080px;
+}
+
+.inventory-page .table-scroll th,
+.employees-page .table-scroll th,
+.billing-page > .table-card > .table-scroll th {
+  padding: 12px 15px;
+  color: #9d8478;
+  background: #1d1a1a;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.inventory-page .table-scroll td,
+.employees-page .table-scroll td,
+.billing-page > .table-card > .table-scroll td {
+  padding: 13px 15px;
+  border-top: 1px solid #2d2524;
+  color: #d7c9c2;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.inventory-page .table-scroll tbody tr:hover,
+.employees-page .table-scroll tbody tr:hover,
+.billing-page > .table-card > .table-scroll tbody tr:hover {
+  background: #1b1818;
+}
+
+.inventory-page .description-cell {
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inventory-page .actions,
+.employees-page .actions,
+.billing-page .actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.billing-page .pagination-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #f5eadc;
+  font-weight: 700;
+}
+
+.billing-page .pagination-info small {
+  color: #c9b9aa;
+  font-weight: 400;
+}
+
+.billing-page .pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c9b9aa;
+  font-size: 13px;
+}
+
+.billing-page .pagination-size select {
+  height: 36px;
+  padding: 0 9px;
+  color: #fff;
+  background: #242424;
+  border: 1px solid rgb(139 94 60 / 45%);
+  border-radius: 8px;
+}
+
+.billing-page .pagination-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.billing-page .pagination-actions button {
+  height: 36px;
+  padding: 0 14px;
+  color: #fff;
+  background: #8b5e3c;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.billing-page .pagination-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .billing-page > .pagination-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .billing-page .pagination-actions {
+    justify-content: space-between;
+  }
+}
+
+body .clients-page,
+body .supplier-page {
+  width: 100%;
+}
+
+body .clients-page > .filters-card,
+body .supplier-page > .data-filters,
+body .clients-page > .table-card,
+body .supplier-page > .table-card,
+body .clients-page > .pagination-card,
+body .supplier-page > .pagination-card {
+  width: 100%;
+  max-width: none;
+}
+
+body .clients-page > .table-card,
+body .supplier-page > .table-card {
+  overflow: hidden;
+  border: 1px solid #3b2e2b;
+  border-radius: 12px;
+  background: #151414;
+}
+
+body .clients-page .table-scroll,
+body .supplier-page .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-color: #654a38 #171414;
+  scrollbar-width: thin;
+}
+
+body .clients-page .table-scroll table {
+  min-width: 1000px;
+}
+
+body .supplier-page .table-scroll table {
+  min-width: 880px;
+}
+
+body .clients-page .table-scroll th,
+body .supplier-page .table-scroll th {
+  padding: 12px 15px;
+  color: #9d8478;
+  background: #1d1a1a;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+body .clients-page .table-scroll td,
+body .supplier-page .table-scroll td {
+  padding: 13px 15px;
+  border-top: 1px solid #2d2524;
+  color: #d7c9c2;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+body .clients-page .table-scroll tbody tr:hover,
+body .supplier-page .table-scroll tbody tr:hover {
+  background: #1b1818;
+}
+
+body .clients-page .actions,
+body .supplier-page .actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+body .clients-page > .pagination-card,
+body .supplier-page > .pagination-card {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border: 1px solid #3a2d2b;
+  border-radius: 10px;
+  background: #171515;
+  box-shadow: none;
+  color: #a89b96;
+  font-size: 11px;
+}
+
+body .clients-page .pagination-info span,
+body .supplier-page .pagination-info span {
+  color: #d9cbc4;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+body .clients-page .pagination-info small,
+body .supplier-page .pagination-info small {
+  color: #716864;
+  font-size: 10px;
+}
+
+body .clients-page .pagination-actions button,
+body .supplier-page .pagination-actions button {
+  height: auto;
+  padding: 7px 11px;
+  border: 1px solid #574038;
+  border-radius: 6px;
+  background: transparent;
+  color: #d5c5bd;
+  font-size: 11px;
+}
+
+body .clients-page .pagination-size select,
+body .supplier-page .pagination-size select {
+  height: auto;
+  padding: 6px 8px;
+  border: 1px solid #4c3935;
+  border-radius: 6px;
+  background: #100f0f;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  body .clients-page > .pagination-card,
+  body .supplier-page > .pagination-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

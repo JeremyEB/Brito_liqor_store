@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Cliente, CreateClient } from '../models/clients.model';
+import { Cliente, CreateClient, UpdateClient } from '../models/clients.model';
 import { PaginatedResult } from './PaginatedResult';
 
 @Injectable({
@@ -21,6 +21,10 @@ export class ClientService {
 
     createClient(client: CreateClient): Observable<any> {
         return this.http.post(`${this.apiUrl}CreateClient`, client)
+    }
+
+    updateClient(id: number, client: UpdateClient): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}UpdateClient/${id}`, client);
     }
 
     getPaginated(pageNumber: number = 1, pageSize: number = 10): Observable<PaginatedResult<Cliente>> {

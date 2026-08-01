@@ -1,0 +1,163 @@
+<section class="reports-page">
+  <header class="report-header">
+    <div>
+      <span class="eyebrow">ANÁLISIS COMERCIAL</span>
+      <h1>Reporte de ventas</h1>
+      <p>Consulta el rendimiento de la tienda en el período seleccionado.</p>
+    </div>
+
+    <button class="refresh-btn" type="button" (click)="loadReport()" [disabled]="loading">
+      <lucide-angular [img]="icons.refresh" size="16" [class.spinning]="loading"></lucide-angular>
+      Actualizar
+    </button>
+  </header>
+
+  <section class="filters-card" aria-label="Filtros del reporte">
+    <div class="quick-filters">
+      <button type="button" [class.active]="selectedPeriod === 'today'" (click)="selectPeriod('today')">
+        Hoy
+      </button>
+      <button type="button" [class.active]="selectedPeriod === 'week'" (click)="selectPeriod('week')">
+        Esta semana
+      </button>
+      <button type="button" [class.active]="selectedPeriod === 'month'" (click)="selectPeriod('month')">
+        Este mes
+      </button>
+      <button type="button" [class.active]="selectedPeriod === 'custom'" (click)="selectPeriod('custom')">
+        Rango personalizado
+      </button>
+    </div>
+
+    <div class="date-range" *ngIf="selectedPeriod === 'custom'">
+      <label>
+        <span>Desde</span>
+        <input type="date" [(ngModel)]="fechaDesde" [max]="fechaHasta || null" />
+      </label>
+      <label>
+        <span>Hasta</span>
+        <input type="date" [(ngModel)]="fechaHasta" [min]="fechaDesde || null" />
+      </label>
+      <button class="apply-btn" type="button" (click)="applyCustomRange()" [disabled]="loading">
+        Aplicar rango
+      </button>
+    </div>
+
+    <div class="active-range">
+      <lucide-angular [img]="icons.ticket" size="15"></lucide-angular>
+      <span>{{ fechaDesde | date: 'dd MMM yyyy' }} — {{ fechaHasta | date: 'dd MMM yyyy' }}</span>
+    </div>
+  </section>
+
+  <div class="error-card" *ngIf="errorMessage">
+    <strong>No fue posible cargar el reporte</strong>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="loadReport()">Reintentar</button>
+  </div>
+
+  <div class="loading-grid" *ngIf="loading && !report" aria-label="Cargando reporte">
+    <div *ngFor="let item of [1, 2, 3, 4, 5]" class="metric-skeleton"></div>
+  </div>
+
+  <ng-container *ngIf="report as data">
+    <section class="metrics-grid" [class.updating]="loading">
+      <article class="metric-card featured">
+        <div class="metric-icon"><lucide-angular [img]="icons.sales" size="20"></lucide-angular></div>
+        <span>Ventas netas</span>
+        <strong>{{ data.ventasNetas | currency: 'DOP ' : 'symbol' : '1.2-2' }}</strong>
+        <small>Brutas: {{ data.ventasBrutas | currency: 'DOP ' : 'symbol' : '1.2-2' }}</small>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-icon"><lucide-angular [img]="icons.invoices" size="20"></lucide-angular></div>
+        <span>Facturas realizadas</span>
+        <strong>{{ data.totalFacturas | number }}</strong>
+        <small>Comprobantes emitidos</small>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-icon"><lucide-angular [img]="icons.units" size="20"></lucide-angular></div>
+        <span>Unidades vendidas</span>
+        <strong>{{ data.productosVendidos | number }}</strong>
+        <small>Productos facturados</small>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-icon"><lucide-angular [img]="icons.profit" size="20"></lucide-angular></div>
+        <span>Ganancia estimada</span>
+        <strong>{{ data.gananciaEstimada | currency: 'DOP ' : 'symbol' : '1.2-2' }}</strong>
+        <small>Costo: {{ data.costoTotal | currency: 'DOP ' : 'symbol' : '1.2-2' }}</small>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-icon"><lucide-angular [img]="icons.ticket" size="20"></lucide-angular></div>
+        <span>Ticket promedio</span>
+        <strong>{{ data.ticketPromedio | currency: 'DOP ' : 'symbol' : '1.2-2' }}</strong>
+        <small>Descuentos: {{ data.descuentos | currency: 'DOP ' : 'symbol' : '1.2-2' }}</small>
+      </article>
+    </section>
+
+    <section class="tables-grid">
+      <article class="data-card sales-table">
+        <div class="card-heading">
+          <div>
+            <span class="section-label">TENDENCIA</span>
+            <h2>Ventas por día</h2>
+          </div>
+          <span class="record-count">{{ data.ventasPorDia.length }} días</span>
+        </div>
+
+        <div class="table-scroll" *ngIf="data.ventasPorDia.length; else noDailySales">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Facturas</th>
+                <th>Unidades</th>
+                <th>Total vendido</th>
+                <th>Ganancia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let day of data.ventasPorDia">
+                <td class="date-cell">{{ day.fecha | date: 'dd MMM yyyy' }}</td>
+                <td>{{ day.totalFacturas | number }}</td>
+                <td>{{ day.productosVendidos | number }}</td>
+                <td class="money">{{ day.totalVendido | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+                <td class="profit">{{ day.gananciaEstimada | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noDailySales><div class="empty-state">No hay ventas en este período.</div></ng-template>
+      </article>
+
+      <article class="data-card products-table">
+        <div class="card-heading">
+          <div>
+            <span class="section-label">RENDIMIENTO</span>
+            <h2>Productos más vendidos</h2>
+          </div>
+          <span class="record-count">Top 10</span>
+        </div>
+
+        <div class="table-scroll" *ngIf="data.productosMasVendidos.length; else noProducts">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Producto</th><th>Unidades</th><th>Ventas</th><th>Ganancia</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let product of data.productosMasVendidos; index as index">
+                <td><span class="rank">{{ index + 1 }}</span></td>
+                <td class="product-name">{{ product.producto }}</td>
+                <td>{{ product.cantidadVendida | number }}</td>
+                <td class="money">{{ product.totalVendido | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+                <td class="profit">{{ product.gananciaEstimada | currency: 'DOP ' : 'symbol' : '1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noProducts><div class="empty-state">No hay productos vendidos en este período.</div></ng-template>
+      </article>
+    </section>
+  </ng-container>
+</section>

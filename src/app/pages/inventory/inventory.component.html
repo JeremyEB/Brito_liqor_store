@@ -16,18 +16,47 @@
     <button class="add-btn" (click)="openModal()">+ Nuevo Producto</button>
   </div>
 
+  <section *ngIf="!loading && !errorMessage && allInventory.length" class="data-filters inventory-filters">
+    <label class="data-filter search-filter">
+      <span>Buscar productos</span>
+      <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()"
+        placeholder="Nombre o descripción del producto" />
+    </label>
+    <label class="data-filter">
+      <span>Categoría</span>
+      <select [(ngModel)]="categoryFilter" (ngModelChange)="applyFilters()">
+        <option [ngValue]="0">Todas</option>
+        <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.category_Name }}</option>
+      </select>
+    </label>
+    <label class="data-filter">
+      <span>Estado</span>
+      <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </label>
+    <div class="filter-result">
+      <span><strong>{{ totalCount }}</strong> {{ totalCount === 1 ? 'producto' : 'productos' }}</span>
+      <button *ngIf="searchTerm || categoryFilter || statusFilter !== 'all'" type="button" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </section>
+
   <div *ngIf="!loading && inventario.length > 0" class="table-card">
+    <div class="table-scroll">
     <table>
       <thead>
         <tr>
-          <th>Nombre Producto</th>
-          <th>Costo</th>
-          <th>Precio</th>
-          <th>Margen Ganancia</th>
-          <th>Cantidad</th>
-          <th>Fecha Vencimiento</th>
-          <th>Descripcion</th>
-          <th>Estado</th>
+          <th [attr.aria-sort]="ariaSort('product_Name')"><button class="table-sort" type="button" (click)="sortBy('product_Name')">Nombre producto <span>{{ sortIndicator('product_Name') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('coste')"><button class="table-sort" type="button" (click)="sortBy('coste')">Costo <span>{{ sortIndicator('coste') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('price')"><button class="table-sort" type="button" (click)="sortBy('price')">Precio <span>{{ sortIndicator('price') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('profit_Margins')"><button class="table-sort" type="button" (click)="sortBy('profit_Margins')">Margen ganancia <span>{{ sortIndicator('profit_Margins') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('amount')"><button class="table-sort" type="button" (click)="sortBy('amount')">Cantidad <span>{{ sortIndicator('amount') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('expired_Date')"><button class="table-sort" type="button" (click)="sortBy('expired_Date')">Fecha vencimiento <span>{{ sortIndicator('expired_Date') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('description')"><button class="table-sort" type="button" (click)="sortBy('description')">Descripción <span>{{ sortIndicator('description') }}</span></button></th>
+          <th [attr.aria-sort]="ariaSort('is_Inactive')"><button class="table-sort" type="button" (click)="sortBy('is_Inactive')">Estado <span>{{ sortIndicator('is_Inactive') }}</span></button></th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -35,16 +64,24 @@
           <td>{{ inventory.product_Name }}</td>
           <td>{{ inventory.coste }}</td>
           <td>{{ inventory.price }}</td>
-          <td>{{ inventory.profit_Margins }}</td>
+          <td>{{ inventory.profit_Margins | number: "1.0-2" }}%</td>
           <td>{{ inventory.amount }}</td>
           <td>{{ inventory.expired_Date | date: "MMM d, y" }}</td>
-          <td>{{ inventory.description }}</td>
+          <td class="description-cell" [title]="inventory.description">{{ inventory.description || '—' }}</td>
           <td>
-            <span class="status active">Activo</span>
+            <span class="status" [ngClass]="inventory.is_Inactive ? 'inactive' : 'active'">
+              {{ inventory.is_Inactive ? 'Inactivo' : 'Activo' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button type="button" class="edit-btn" (click)="editProduct(inventory)">
+              Editar
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
+    </div>
   </div>
   <div *ngIf="!loading && inventario.length > 0" class="pagination-card">
     <div class="pagination-info">
@@ -84,17 +121,21 @@
   </div>
 
   <div
-    *ngIf="!loading && inventario.length === 0 && !errorMessage"
+    *ngIf="!loading && allInventory.length === 0 && !errorMessage"
     class="empty-card"
   >
     No hay datos en el inventario.
+  </div>
+  <div *ngIf="!loading && allInventory.length > 0 && inventario.length === 0 && !errorMessage" class="empty-card filtered-data-empty">
+    <strong>No encontramos productos con esos filtros.</strong>
+    <button type="button" (click)="clearFilters()">Limpiar filtros</button>
   </div>
 </section>
 
 <div *ngIf="isModalOpen" class="modal-overlay">
   <div class="modal-container">
     <div class="modal-header">
-      <h2>Nuevo Producto</h2>
+      <h2>{{ editingProductId === null ? 'Nuevo Producto' : 'Editar Producto' }}</h2>
       <button class="close-btn" (click)="closeModal()">✕</button>
     </div>
     <form class="modal-form" (ngSubmit)="saveProduct()">
@@ -103,7 +144,6 @@
         <input
           type="text"
           [(ngModel)]="newProduct.productName"
-          ,
           name="productName"
         />
       </div>
@@ -119,24 +159,52 @@
       </div>
       <div class="form-group">
         <label>Costo</label>
-        <input type="number" [(ngModel)]="newProduct.coste" , name="coste" />
-      </div>
-      <div class="form-group">
-        <label>Precio</label>
-        <input type="number" [(ngModel)]="newProduct.price" , name="price" />
-      </div>
-      <div class="form-group">
-        <label>Margen Ganancia</label>
         <input
           type="number"
-          [(ngModel)]="newProduct.profit_Margins"
-          ,
-          name="profit_Margins"
+          min="0"
+          step="0.01"
+          [(ngModel)]="newProduct.coste"
+          (ngModelChange)="recalculateSuggestedPrice()"
+          name="coste"
         />
       </div>
       <div class="form-group">
+        <label>Margen de ganancia (%)</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="newProduct.profit_Margins"
+          (ngModelChange)="recalculateSuggestedPrice()"
+          name="profit_Margins"
+        />
+        <small class="price-suggestion" *ngIf="newProduct.coste >= 0 && newProduct.profit_Margins >= 0">
+          Precio sugerido: {{ suggestedPrice | currency: "DOP " : "symbol" : "1.2-2" }}
+        </small>
+      </div>
+      <div class="form-group">
+        <label>Precio final</label>
+        <input
+          type="number"
+          min="0.01"
+          step="0.01"
+          [(ngModel)]="newProduct.price"
+          name="price"
+          [class.price-warning-input]="isPriceBelowSuggested"
+        />
+        <div class="price-warning" *ngIf="isPriceBelowSuggested" role="alert">
+          <strong>Precio por debajo del margen esperado.</strong>
+          Faltan {{ priceShortfall | currency: "DOP " : "symbol" : "1.2-2" }} para alcanzar
+          {{ suggestedPrice | currency: "DOP " : "symbol" : "1.2-2" }}.
+        </div>
+      </div>
+      <div class="form-group">
         <label>Cantidad</label>
-        <input type="number" [(ngModel)]="newProduct.amount" , name="amount" />
+        <input type="number" min="0" step="1" [(ngModel)]="newProduct.amount" name="amount" />
+      </div>
+      <div class="form-group">
+        <label>Fecha de vencimiento</label>
+        <input type="date" [(ngModel)]="newProduct.expired_Date" name="expired_Date" />
       </div>
       <div class="form-group">
         <label>Descripcion</label>
@@ -144,16 +212,21 @@
           rows="4"
           placeholder="Ingrese una descripcion..."
           [(ngModel)]="newProduct.description"
-          ,
           name="description"
         >
         </textarea>
       </div>
+      <label *ngIf="editingProductId !== null" class="checkbox-field">
+        <input type="checkbox" [(ngModel)]="newProduct.is_Inactive" name="is_Inactive" />
+        Producto inactivo
+      </label>
       <div class="modal-actions">
         <button type="button" class="cancel-btn" (click)="closeModal()">
           Cancelar
         </button>
-        <button type="submit" class="save-btn">Guardar Producto</button>
+        <button type="submit" class="save-btn" [disabled]="saving">
+          {{ saving ? 'Guardando...' : (editingProductId === null ? 'Guardar Producto' : 'Guardar cambios') }}
+        </button>
       </div>
     </form>
   </div>

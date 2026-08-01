@@ -5,11 +5,11 @@
   </div>
 
   <div class="header-actions">
-    <button>
+    <button type="button">
       <lucide-angular [img]="icons.bell" size="18"></lucide-angular>
     </button>
 
-    <button>
+    <button type="button" (click)="logout()" aria-label="Cerrar sesión">
       <lucide-angular [img]="icons.logout" size="18"></lucide-angular>
     </button>
 
@@ -17,11 +17,13 @@
 
     <div class="user">
       <div class="user-info">
-        <strong>Alex Mercer</strong>
-        <span>Cellar Manager</span>
+        <strong>{{ employee?.fullName || 'Usuario' }}</strong>
+        <span>{{ employee?.role || 'Sin rol' }}</span>
       </div>
 
-      <img src="assets/images/avatar.jpg" alt="User avatar" />
+      <div class="avatar" [attr.aria-label]="'Usuario ' + (employee?.fullName || '')">
+        {{ employeeInitials }}
+      </div>
     </div>
   </div>
 </header>

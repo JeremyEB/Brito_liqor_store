@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateEmployees, Empleados, EmpleadosRol } from '../models/employees.model';
+import { CreateEmployees, Empleados, EmpleadosRol, UpdateEmployee } from '../models/employees.model';
 import { PaginatedResult } from './PaginatedResult';
 
 @Injectable({
@@ -27,5 +27,9 @@ export class EmployeesService {
 
   CreateEmployees(employees: CreateEmployees): Observable<any> {
     return this.http.post(`${this.apiUrl}CreateEmployees`, employees)
+  }
+
+  updateEmployee(id: number, employee: UpdateEmployee): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}UpdateEmployee/${id}`, employee);
   }
 }

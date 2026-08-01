@@ -101,6 +101,7 @@
 
   select,
   input {
+    width: 100%;
     height: 46px;
     background: #121212;
     border: 1px solid rgba(139, 94, 60, 0.45);
@@ -108,6 +109,13 @@
     color: #fff;
     padding: 0 14px;
     outline: none;
+    color-scheme: dark;
+    transition: border-color 160ms ease, box-shadow 160ms ease,
+      background-color 160ms ease;
+
+    &:hover {
+      border-color: rgba(176, 125, 76, 0.7);
+    }
 
     &:focus {
       border-color: #d4af37;
@@ -259,7 +267,7 @@
     font-weight: 700;
   }
 
-  input {
+  select {
     width: 100%;
     height: 46px;
     background: #121212;
@@ -268,7 +276,139 @@
     color: #fff;
     padding: 0 14px;
     outline: none;
+    cursor: pointer;
+    color-scheme: dark;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+
+    &:hover {
+      border-color: rgba(176, 125, 76, 0.7);
+    }
+
+    &:focus {
+      border-color: #d4af37;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.08);
+    }
   }
+}
+
+.quantity-input input {
+  font-weight: 700;
+  text-align: center;
+}
+
+.quantity-input input::-webkit-inner-spin-button,
+.quantity-input input::-webkit-outer-spin-button {
+  opacity: 0.7;
+}
+
+.discount-value {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: #aa9b90;
+  font-size: 11px;
+
+  strong {
+    color: #d9b168;
+  }
+}
+
+.payment-group {
+  margin: 22px 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+  > label:first-child {
+    display: block;
+    margin-bottom: 9px;
+    color: #d8c3b1;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  > select,
+  input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid rgba(139, 94, 60, 0.45);
+    border-radius: 10px;
+    background: #121212;
+    color: #fff;
+    padding: 0 12px;
+    outline: none;
+    color-scheme: dark;
+
+    &:focus {
+      border-color: #d4af37;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.08);
+    }
+  }
+}
+
+.payment-breakdown {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 11px;
+  padding: 10px 12px;
+  border: 1px solid rgba(139, 94, 60, 0.25);
+  border-radius: 8px;
+  background: rgba(139, 94, 60, 0.08);
+  color: #a99b91;
+  font-size: 11px;
+
+  strong { color: #e2bd7d; }
+}
+
+.payment-breakdown.card-part { margin-top: 10px; }
+
+.cash-status {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1px solid rgba(139, 94, 60, 0.3);
+  border-radius: 9px;
+  background: rgba(139, 94, 60, 0.08);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #a99b91;
+    font-size: 11px;
+  }
+
+  strong { color: #e1bd80; }
+  strong.change { color: #8fc89c; }
+
+  &.insufficient {
+    border-color: rgba(190, 85, 85, 0.45);
+    background: rgba(126, 37, 37, 0.12);
+
+    strong { color: #df9b9b; }
+  }
+}
+
+.payment-field {
+  display: block;
+  margin-top: 12px;
+
+  span {
+    display: block;
+    margin-bottom: 7px;
+    color: #bbaa9f;
+    font-size: 11px;
+  }
+}
+
+.card-fields {
+  margin-top: 12px;
+  padding: 1px 12px 12px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  border-radius: 9px;
+  background: rgba(212, 175, 55, 0.035);
 }
 
 .summary-total {
